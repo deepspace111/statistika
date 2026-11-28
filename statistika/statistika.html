@@ -115,6 +115,14 @@
   .container h1{ font-size:30px; }
   .topic{ font-size:17px; padding:16px; }
 }
+/* כפתור מושבת: נשאר במקום, דהוי ולא מוביל לשום מקום */
+.topic.disabled{
+  opacity:0.35;
+  animation:none;
+  cursor:default;
+  pointer-events:none;
+  box-shadow:none;
+}
 </style>
 </head>
 <body>
@@ -131,172 +139,24 @@ Statistics &amp; Probability
 
 <div class="topic-list">
 
-<a class="topic" href="statistika-introduction.html">
-מבוא
+<a class="topic" href="statistika-descriptive.html">
+סטטיסטיקה תיאורית
 <small>
-לפני שמתחילים —
-להבין את השפה
+מה הנתונים מראים?
 </small>
 </a>
 
-<a class="topic" href="statistika-scales.html">
-סולמות מדידה
+<a class="topic disabled" aria-disabled="true">
+הסקה סטטיסטית
 <small>
-מה המספר הזה אומר?
+מה אפשר להסיק מעבר לנתונים?
 </small>
 </a>
 
-<a class="topic" href="statistika-data-display.html">
-הצגת נתונים
+<a class="topic" href="statistika-probability-topics.html">
+הסתברות
 <small>
-איך רואים הרבה מספרים בבת אחת?
-</small>
-</a>
-
-<a class="topic" href="statistika-mean.html">
-ממוצע
-<small>
-מספר אחד לכיתה שלמה
-</small>
-</a>
-
-<a class="topic" href="statistika-median.html">
-חציון
-<small>
-מי עומד באמצע?
-</small>
-</a>
-
-<a class="topic" href="statistika-mode.html">
-שכיח
-<small>
-מה מופיע הכי הרבה?
-</small>
-</a>
-
-<a class="topic" href="statistika-dispersion.html">
-מדדי פיזור
-<small>
-אותו ממוצע, עולם אחר
-</small>
-</a>
-
-<a class="topic" href="statistika-relative.html">
-מיקום יחסי
-<small>
-איפה אני ביחס לאחרים?
-</small>
-</a>
-
-<a class="topic" href="statistika-zscores.html">
-ציוני תקן <span class="english">Z</span>
-<small>
-סרגל אחד לכל הציונים
-</small>
-</a>
-
-<a class="topic" href="statistika-shape.html">
-צורת ההתפלגות
-<small>
-ציון תקן 2 — זה נדיר?
-</small>
-</a>
-
-<a class="topic" href="statistika-ztable.html">
-טבלת <span class="english">Z</span>
-<small>
-כמה אנשים נמצאים שם?
-</small>
-</a>
-
-<a class="topic" href="statistika-loss.html">
-פונקציות הפסד
-<small>
-איזה פספוס עולה יותר?
-</small>
-</a>
-
-<a class="topic" href="statistika-weighted.html">
-ממוצע משוקלל ושונות משולבת
-<small>
-שתי כיתות, ממוצע אחד
-</small>
-</a>
-
-<a class="topic" href="statistika-covariance.html">
-דיאגרמת פיזור ושונות משותפת
-<small>
-האם שני דברים זזים יחד?
-</small>
-</a>
-
-<a class="topic" href="statistika-pearson.html">
-מתאם פירסון
-<small>
-כמה חזק הקשר?
-</small>
-</a>
-
-<a class="topic" href="statistika-spearman.html">
-מתאם ספירמן
-<small>
-קשר בין דירוגים
-</small>
-</a>
-
-<a class="topic" href="statistika-cramer.html">
-מדד קרמר
-<small>
-קשר בין קטגוריות
-</small>
-</a>
-
-<a class="topic" href="statistika-sets.html">
-תורת הקבוצות
-<small>
-מי בפנים?
-</small>
-</a>
-
-<a class="topic" href="statistika-combinatorics.html">
-קומבינטוריקה
-<small>
-מה נחשב אפשרות אחרת?
-</small>
-</a>
-
-<a class="topic" href="statistika-probability.html">
-הסתברות פשוטה
-<small>
-מה בכלל יכול לקרות?
-</small>
-</a>
-
-<a class="topic" href="statistika-conditional.html">
-הסתברות מותנית
-<small>
-מה משתנה כשיודעים עוד משהו?
-</small>
-</a>
-
-<a class="topic" href="statistika-independence.html">
-אי־תלות
-<small>
-מתי מידע חדש לא משנה דבר?
-</small>
-</a>
-
-<a class="topic" href="statistika-bayes.html">
-חוק בייס
-<small>
-איך הופכים את הכיוון?
-</small>
-</a>
-
-<a class="topic" href="statistika-random-variable.html">
-משתנה מקרי
-<small>
-איך הופכים תוצאה למספר?
+מה עשוי לקרות?
 </small>
 </a>
 
