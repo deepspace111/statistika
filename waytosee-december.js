@@ -34,6 +34,8 @@
   var isBirthday = BIRTHDAYS.all.concat(BIRTHDAYS[year] || []).indexOf(day) !== -1;
 
   var css = [
+    // בדצמבר השלג מחליף את הגשם שברקע. בינואר הגשם חוזר מעצמו
+    ".rain{display:none !important}",
     ".wts-dec-snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}",
     ".wts-dec-flake{position:absolute;top:-10px;border-radius:50%;background:#9fb0c4;opacity:.35;animation:wtsDecFall linear infinite}",
     "body.learning-mode .wts-dec-flake{background:#e8eef6;opacity:.28}",
