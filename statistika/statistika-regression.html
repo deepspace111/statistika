@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FTM28BMBXC"></script>
+<script src="../waytosee-analytics.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>רגרסיה ליניארית: איך מנבאים? | WayToSee</title>
+<meta name="description" content="רגרסיה ליניארית פשוטה: שאריות, שיטת הריבועים הפחותים, שיפוע וחותך, ניבוי בתוך טווח הנתונים, ו־r² ככמה מהשונות הקו מסביר.">
+
+<link rel="stylesheet" href="../waytosee.css">
+
+<style>
+/* שלד העמוד נמצא ב-waytosee.css תחת body.stat-page. כאן רק הייחודי לעמוד הזה. */
+
+@font-face {
+  font-family: "WTS Math";
+  src: url("math-font.woff") format("woff");
+}
+math { font-family: "WTS Math", "Latin Modern Math", "Cambria Math", "STIX Two Math", math; }
+.formula-math { margin: 14px 0 6px; font-size: 21px; text-align: center; }
+.formula-math mfrac > * { math-style: normal; }
+
+.stat-page { --cpos: #8a9a5b; --cneg: #8b6b4a; }
+body.learning-mode { --cpos: #4fb3ff; --cneg: #b59cf2; }
+
+/* ===== דיאגרמת פיזור עם קו ===== */
+.scatter .pt { fill: currentColor; opacity: 0.8; }
+.scatter .grid { stroke: currentColor; stroke-width: 1; opacity: 0.12; }
+.scatter .rline { stroke: var(--cpos); stroke-width: 2.2; }
+.scatter .resid { stroke: var(--cneg); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.scatter .handle { fill: var(--cpos); cursor: grab; opacity: 0.9; }
+.scatter .meanpt { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+body.stat-page .scatter .axl { font-size: 11px; opacity: 0.7; direction: rtl; unicode-bidi: plaintext; }
+
+.limits { margin: 0; padding: 0; list-style: none; counter-reset: t; }
+.limits > li { counter-increment: t; margin: 0 0 10px; }
+.limits > li > strong::before { content: counter(t) ". "; }
+
+.sb-btns { display: flex; gap: 8px; justify-content: center; margin: 4px 0; flex-wrap: wrap; }
+.sb-btns button {
+  font: inherit; font-size: 14px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: 999px; padding: 3px 14px; cursor: pointer;
+}
+.sb-btns button:hover { border-color: var(--accent); }
+.sb-out { font-size: 15px; line-height: 1.7; }
+.sb-out .ltr { font-family: 'JetBrains Mono', monospace; color: var(--num); }
+body.stat-page .next-line a { color: inherit; text-underline-offset: 3px; }
+</style>
+</head>
+
+<body class="stat-page">
+
+<div class="rain" id="rain"></div>
+
+<h1 class="page-title">איך מנבאים?</h1>
+<p class="page-subtitle">רגרסיה ליניארית</p>
+
+<div class="container">
+
+<div class="col">
+
+  <div class="section">
+    <h2>הצורך</h2>
+    <p>הצורך הוא לדעת איזה ציון קשב צפוי לפי מספר שעות השינה.</p>
+    <p>בדף הקודם ראינו שהקשר בין שינה לקשב אצל שמונה הסטודנטים חזק מאוד, r ≈ 0.96. אבל r לא אומר מה לצפות.</p>
+    <p>סטודנטית ישנה 5.5 שעות. בנתונים אין אף אחד שישן 5.5 שעות. <strong>איזה ציון קשב צפוי לה?</strong></p>
+    <p>בשפה סטטיסטית: מחפשים כלל שמקבל ערך של X, שעות שינה, ומחזיר ערך צפוי של Y, ציון קשב. כשהקשר ליניארי, הכלל הוא קו ישר:</p>
+    <div class="formula-math"><math display="block" dir="ltr"><mover><mi>Y</mi><mo>^</mo></mover><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>·</mo><mi>X</mi></math></div>
+    <p>Ŷ הוא הניבוי, b הוא השיפוע ו־a הוא החותך. נשאר למצוא את a ואת b.</p>
+  </div>
+
+  <div class="section">
+    <h2>השארית</h2>
+    <p>דרך הנקודות אפשר להעביר הרבה קווים. כדי לבחור ביניהם, מודדים לכל סטודנט את ההפרש האנכי בין ציון הקשב בפועל לבין הניבוי של הקו:</p>
+    <div class="formula-math"><math display="block" dir="ltr"><mi>e</mi><mo>=</mo><mi>Y</mi><mo>−</mo><mover><mi>Y</mi><mo>^</mo></mover></math></div>
+    <p>זו <strong>השארית</strong>, טעות הניבוי של הקו עבור אותו סטודנט. בדיאגרמה היא הקו המקווקו שיורד מהנקודה אל הקו.</p>
+    <p>שארית חיובית: הנקודה מעל הקו, והקו ניבא פחות מהמציאות. שארית שלילית: הנקודה מתחת לקו, והקו ניבא יותר.</p>
+  </div>
+
+  <div class="section">
+    <h2>איזה קו הכי טוב?</h2>
+    <p>בוחרים את הקו שסכום <strong>ריבועי</strong> השאריות שלו הכי קטן. זו שיטת הריבועים הפחותים.</p>
+    <p>למה בריבוע? אותו היגיון כמו בפונקציות ההפסד: שארית חיובית ושלילית לא מבטלות זו את זו, וטעות גדולה עולה הרבה יותר מטעות קטנה.</p>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>ארגז חול</h2>
+    <p>גררו את שתי הנקודות שעל הקו, ונסו להקטין את סכום ריבועי השאריות.</p>
+    <svg class="hist scatter" id="scSb" viewBox="0 0 320 210" role="img" aria-label="דיאגרמת פיזור עם קו שאפשר להזיז, השאריות של כל נקודה וסכום ריבועי השאריות"></svg>
+    <div class="sb-btns">
+      <button type="button" id="sbBest">הקו הכי טוב</button>
+      <button type="button" id="sbReset">חזרה להתחלה</button>
+    </div>
+    <div class="sb-out" id="sbTxt"></div>
+  </div>
+
+  <div class="section">
+    <h2>השיפוע</h2>
+    <p>החישוב של הקו הכי טוב נותן נוסחה פשוטה. השיפוע הוא השונות המשותפת חלקי השונות של X:</p>
+    <div class="formula-math"><math display="block" dir="ltr"><mi>b</mi><mo>=</mo><mfrac><mrow><mi>cov</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup></mfrac></math></div>
+    <p>השונות המשותפת היא 12, והשונות של השינה היא 3.5:</p>
+    <div class="calc">12 ÷ 3.5 ≈ <strong>3.43</strong></div>
+    <p>כל שעת שינה נוספת מוסיפה לניבוי כ־3.43 נקודות קשב.</p>
+    <p>אפשר להגיע לאותו שיפוע גם דרך r: <span class="ltr">b = r · σy ÷ σx</span>.</p>
+  </div>
+
+  <div class="section">
+    <h2>החותך</h2>
+    <div class="formula-math"><math display="block" dir="ltr"><mi>a</mi><mo>=</mo><mover><mi>Y</mi><mo>¯</mo></mover><mo>−</mo><mi>b</mi><mo>·</mo><mover><mi>X</mi><mo>¯</mo></mover></math></div>
+    <p>ממוצע השינה הוא 7 שעות, וממוצע הקשב הוא 70. בחישוב משתמשים בשיפוע המדויק, 12 ÷ 3.5 = 24/7:</p>
+    <div class="calc">70 − (24/7) × 7 = 70 − 24 = <strong>46</strong></div>
+    <p>מהנוסחה נובע שהקו תמיד עובר בנקודת הממוצעים, (7, 70). מי שישן כמו הממוצע, מקבל ניבוי של ממוצע הקשב.</p>
+    <div class="formula-math"><math display="block" dir="ltr"><mover><mi>Y</mi><mo>^</mo></mover><mo>=</mo><mn>46</mn><mo>+</mo><mn>3.43</mn><mo>·</mo><mi>X</mi></math></div>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>מנבאים</h2>
+    <p>חוזרים לסטודנטית שישנה 5.5 שעות:</p>
+    <div class="calc">46 + (24/7) × 5.5 ≈ 64.86 ≈ <strong>65</strong></div>
+    <p>ציון הקשב הצפוי לה הוא כ־65.</p>
+  </div>
+
+  <div class="section">
+    <h2>שני גבולות</h2>
+    <ol class="limits">
+      <li><strong>מנבאים רק בתוך טווח הנתונים.</strong> בנתונים יש שינה בין 4 ל־10 שעות. ב־0 שעות הקו מנבא 46, אבל אין לנו אף סטודנט כזה, ואין סיבה להניח שהקשר נשאר ישר שם.</li>
+      <li><strong>ניבוי הוא לא סיבה.</strong> כמו במתאם, הקו מתאר קשר. הוא לא אומר ששינה גורמת לקשב.</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>כמה הקו מסביר?</h2>
+    <p>השונות של ציוני הקשב היא 45. חלק ממנה הוא השונות של הניבויים, כלומר מה שהקו מסביר. החלק השני נשאר בשאריות:</p>
+    <div class="calc">45 ≈ 41.14 + 3.86</div>
+    <p>החלק שהקו מסביר:</p>
+    <div class="calc">41.14 ÷ 45 ≈ <strong>0.91</strong></div>
+    <p>זה <strong>r²</strong>, ובאמת 0.956² ≈ 0.91. כ־91% מהשונות בקשב מוסברים על ידי הקו. "מוסבר" כאן הוא מונח סטטיסטי, לא סיבה.</p>
+  </div>
+
+  <div class="section">
+    <h2>לסיכום</h2>
+    <p>רגרסיה ליניארית מוצאת את הקו שסכום ריבועי השאריות שלו הכי קטן. השיפוע הוא השונות המשותפת חלקי השונות של X, והקו עובר בנקודת הממוצעים. מנבאים רק בתוך טווח הנתונים, ו־r² אומר כמה מהשונות הקו מסביר.</p>
+    <p class="next-line">בדף הבא: ראינו איך מתארים קשר ליניארי ומשתמשים בו לניבוי. אבל מה קורה כשנקודה חריגה משפיעה מאוד על הקשר? ← מתאם ספירמן</p>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const DATA = [[4,58],[5,62],[6,70],[7,68],[7,72],[8,74],[9,78],[10,78]];
+
+  function add(svg, name, attrs, text) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  }
+  const fmt = (v, d) => { const p = Math.pow(10, d); const r = Math.round(v * p) / p; return (r < 0 ? "−" : "") + Math.abs(r).toFixed(d); };
+
+  // הקו הכי טוב, בחלוקה ב־N כמו בכל הפרק
+  const n = DATA.length;
+  const mx = DATA.reduce((s, p) => s + p[0], 0) / n, my = DATA.reduce((s, p) => s + p[1], 0) / n;
+  let c = 0, vx = 0;
+  DATA.forEach(([x, y]) => { c += (x - mx) * (y - my); vx += (x - mx) ** 2; });
+  const BEST_B = c / vx, BEST_A = my - BEST_B * mx;
+  const sse = (a, b) => DATA.reduce((s, [x, y]) => s + (y - (a + b * x)) ** 2, 0);
+  const BEST_SSE = sse(BEST_A, BEST_B);
+
+  // הקו מוגדר על ידי שתי ידיות: הגובה שלו ב־x=4 וב־x=10
+  const XA = 4, XB = 10;
+  const START = [64, 72];
+  let h = START.slice(), dragI = -1;
+
+  const L = 34, R = 308, T = 12, B = 176;
+  const X = x => L + (x - 3) * (R - L) / 8;
+  const Y = y => B - (y - 50) * (B - T) / 40;
+  const fy = py => 50 + (B - py) * 40 / (B - T);
+  const svg = $("scSb");
+
+  function draw() {
+    svg.textContent = "";
+    for (let x = 4; x <= 10; x += 2) add(svg, "line", { class: "grid", x1: X(x), y1: T, x2: X(x), y2: B });
+    for (let y = 60; y <= 80; y += 10) add(svg, "line", { class: "grid", x1: L, y1: Y(y), x2: R, y2: Y(y) });
+    add(svg, "line", { class: "axis", x1: L, y1: B, x2: R, y2: B });
+    add(svg, "line", { class: "axis", x1: L, y1: T, x2: L, y2: B });
+    for (let x = 4; x <= 10; x += 2) add(svg, "text", { class: "lbl", x: X(x), y: B + 13 }, x);
+    for (let y = 60; y <= 80; y += 10) add(svg, "text", { class: "lbl", x: L - 6, y: Y(y) + 4, style: "text-anchor:end" }, y);
+    add(svg, "text", { class: "axl", x: (L + R) / 2, y: B + 28 }, "שעות שינה");
+    add(svg, "text", { class: "axl", x: 8, y: (T + B) / 2, transform: "rotate(-90 8 " + (T + B) / 2 + ")" }, "ציון קשב");
+
+    const b = (h[1] - h[0]) / (XB - XA), a = h[0] - b * XA;
+    const clampY = y => Math.max(50, Math.min(90, y));
+    // השאריות: הפרש אנכי בין הנקודה לקו
+    DATA.forEach(([x, y]) => add(svg, "line", { class: "resid", x1: X(x), y1: Y(y), x2: X(x), y2: Y(clampY(a + b * x)) }));
+    add(svg, "line", { class: "rline", x1: X(3.5), y1: Y(clampY(a + b * 3.5)), x2: X(10.5), y2: Y(clampY(a + b * 10.5)) });
+    DATA.forEach(([x, y]) => add(svg, "circle", { class: "pt", cx: X(x), cy: Y(y), r: 4.5 }));
+    [XA, XB].forEach((x, i) => { const e = add(svg, "circle", { class: "handle", cx: X(x), cy: Y(h[i]), r: 7 }); e.dataset.i = i; });
+
+    const isBest = Math.abs(a - BEST_A) < 1e-9 && Math.abs(b - BEST_B) < 1e-9;
+    if (isBest) add(svg, "circle", { class: "meanpt", cx: X(mx), cy: Y(my), r: 9 });
+
+    const s = sse(a, b);
+    let html = 'סכום ריבועי השאריות: <span class="ltr"><strong>' + fmt(s, 2) + "</strong></span>";
+    html += '<br>הקו עכשיו: <span class="ltr">Ŷ = ' + fmt(a, 2) + " + " + fmt(b, 2) + "·X</span>";
+    if (isBest) html += "<br>זה הסכום הכי קטן שאפשר. הקו עובר בנקודת הממוצעים, (7, 70), המסומנת בעיגול.";
+    else html += '<br>הכי קטן שאפשר: <span class="ltr">' + fmt(BEST_SSE, 2) + "</span>";
+    $("sbTxt").innerHTML = html;
+  }
+  function toY(evt) {
+    const r = svg.getBoundingClientRect();
+    const py = (evt.clientY - r.top) * 210 / r.height;
+    return Math.max(51, Math.min(89, Math.round(fy(py) * 2) / 2));
+  }
+  svg.addEventListener("pointerdown", e => {
+    if (e.target.dataset && e.target.dataset.i != null) { dragI = +e.target.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  svg.addEventListener("pointermove", e => { if (dragI >= 0) { h[dragI] = toY(e); draw(); } });
+  svg.addEventListener("pointerup", () => { dragI = -1; });
+  svg.addEventListener("pointercancel", () => { dragI = -1; });
+  svg.style.touchAction = "none";
+  $("sbBest").addEventListener("click", () => { h = [BEST_A + BEST_B * XA, BEST_A + BEST_B * XB]; draw(); });
+  $("sbReset").addEventListener("click", () => { h = START.slice(); draw(); });
+  draw();
+})();
+</script>
+
+<script>
+  // המשולש מחזיר לרשימת הנושאים של הסטטיסטיקה.
+  window.waytoseeParentOverride = "statistika/statistika.html";
+</script>
+<script src="../waytosee.js"></script>
+</body>
+</html>
