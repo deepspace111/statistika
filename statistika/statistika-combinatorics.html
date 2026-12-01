@@ -239,6 +239,16 @@ body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-se
     <p class="key">השאלה אם יש חזרות קובעת אם מי שנבחר נשאר זמין בשלבים הבאים.</p>
   </div>
 
+  <div class="section">
+    <h2>חזרות, בלי חשיבות לסדר</h2>
+    <p>מחלקים 3 פרסים זהים בין 12 הסטודנטים, ומותר שסטודנט אחד יקבל יותר מפרס אחד. הפרסים זהים, ולכן משנה רק כמה פרסים קיבל כל סטודנט.</p>
+    <p>אי אפשר פשוט לחלק את 1,728 ב־6. אם אורי קיבל את שלושת הפרסים, לבחירה הזאת יש סדר אחד בלבד, ולא 6.</p>
+    <p>סופרים בדרך אחרת: כותבים את 3 הפרסים כנקודות, ומפרידים בין 12 הסטודנטים ב־11 קווים. לדוגמה, <bdi dir="ltr">●●|●||||||||||</bdi> אומר שהסטודנט הראשון קיבל שני פרסים והשני קיבל פרס אחד.</p>
+    <p>כל חלוקה היא שורה של 14 מקומות: 3 נקודות ו־11 קווים. בוחרים 3 מקומות לנקודות מתוך 14:</p>
+    <div class="calc">(14 × 13 × 12) ÷ (3 × 2 × 1) = <strong>364</strong></div>
+    <p class="key">עם חזרות ובלי חשיבות לסדר, סופרים גם את הקווים שמפרידים בין האפשרויות.</p>
+  </div>
+
 </div>
 
 <div class="col">
@@ -255,6 +265,15 @@ body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-se
   </div>
 
   <div class="section">
+    <h2>כשחלק מהעצמים זהים</h2>
+    <p>מעמידים את 12 הסטודנטים בשורה. 7 מהם לומדים פסיכולוגיה ו־5 לא. סופרים רק את רצף השייכות, פסיכולוגיה או לא פסיכולוגיה, ומתעלמים משמות הסטודנטים.</p>
+    <p>אם כל סטודנט נחשב שונה, יש 12! סידורים. אבל החלפה בין שני לומדי פסיכולוגיה לא משנה את הרצף. את 7 לומדי הפסיכולוגיה אפשר לסדר ב־7! דרכים, ואת 5 האחרים ב־5! דרכים, והרצף נשאר אותו רצף. לכן מחלקים:</p>
+    <div class="calc">12! ÷ (7! × 5!) = <strong>792</strong></div>
+    <p>זה גם <span class="ltr" dir="ltr"><math><mrow><mo>(</mo><mfrac linethickness="0"><mn>12</mn><mn>7</mn></mfrac><mo>)</mo></mrow></math></span>: בוחרים 7 מקומות בשורה ללומדי הפסיכולוגיה.</p>
+    <p class="key">כשחלק מהעצמים זהים, מחלקים במספר הסידורים שלא משנים את מה שסופרים.</p>
+  </div>
+
+  <div class="section">
     <h2>הסימון הכללי</h2>
     <p>עכשיו הסימון: מכפלת כל המספרים מ־n ועד 1 נקראת <strong>n עצרת</strong>, ונכתבת <span class="ltr" dir="ltr"><math><mi>n</mi><mo>!</mo></math></span>.</p>
     <div class="calc">3! = 3 × 2 × 1 = <strong>6</strong></div>
@@ -265,6 +284,8 @@ body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-se
       <tr><td>בחירת k בעלי תפקידים שונים, בלי חזרות</td><td><span class="ltr" dir="ltr"><math><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>!</mo></mrow></mfrac></math></span></td><td>132<br>1,320</td></tr>
       <tr><td>בחירת k נציגים, בלי חשיבות לסדר ובלי חזרות</td><td><span class="ltr" dir="ltr"><math><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow></math></span><br><span class="ltr" dir="ltr"><math><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mi>k</mi><mo>!</mo><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>!</mo></mrow></mfrac></math></span></td><td>66<br>220</td></tr>
       <tr><td>k בחירות לפי סדר, עם חזרות</td><td><span class="ltr" dir="ltr"><math><msup><mi>n</mi><mi>k</mi></msup></math></span></td><td>1,728</td></tr>
+      <tr><td>k בחירות בלי חשיבות לסדר, עם חזרות</td><td><span class="ltr" dir="ltr"><math><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mi>k</mi></mfrac><mo>)</mo></mrow></math></span></td><td>364</td></tr>
+      <tr><td>סידור n עצמים בשורה, כשיש קבוצות של עצמים זהים בגדלים <span class="ltr" dir="ltr">n₁, n₂, …</span></td><td><span class="ltr" dir="ltr"><math><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>!</mo><mo>·</mo><msub><mi>n</mi><mn>2</mn></msub><mo>!</mo><mo>·</mo><mo>…</mo></mrow></mfrac></math></span></td><td>792</td></tr>
     </table>
     <p>הסימון <span class="ltr" dir="ltr"><math><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow></math></span> נקרא ״n מעל k״. בבחירה בלי חזרות, <span class="ltr" dir="ltr"><math><mn>0</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mi>n</mi></math></span>. בנוסחאות האלה עשוי להופיע <bdi dir="ltr">0!</bdi>, וערכו מוגדר כ־1.</p>
     <p class="calm-link"><a href="statistika-thinking-factorial.html">ולמה <bdi dir="ltr">0! = 1</bdi>?</a></p>
