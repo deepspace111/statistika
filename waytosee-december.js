@@ -57,9 +57,9 @@
     // בטלפון: הכול נכנס לפס דק אחד מעל הכותרת, והעמוד יורד קצת כדי לפנות לו מקום
     "@media (max-width:700px){" +
       ".wts-dec-spacer{display:block;height:50px}" +
-      ".wts-dec-corner{top:12px;right:10px;flex-direction:row-reverse;align-items:center;gap:8px}" +
+      ".wts-dec-corner{top:12px;right:10px;flex-direction:column;align-items:flex-start;gap:2px}" +
       ".wts-dec-corner svg{height:22px;width:auto}" +
-      ".wts-dec-notes{align-items:flex-end}" +
+      ".wts-dec-notes{align-items:flex-start}" +
       ".wts-dec-note{font-size:10px}" +
     "}",
     "@media (prefers-reduced-motion:reduce){.wts-dec-snow{display:none}.wts-dec-lights .bulb,.wts-dec-corner .flame{animation:none}}"
