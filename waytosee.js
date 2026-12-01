@@ -1,3 +1,9 @@
+// חסימה כוללת: הכללים גרים ב-waytosee-gate.js (באותה תיקייה), ונטענים מכאן מיד.
+if (document.currentScript) {
+  const gateSrc = document.currentScript.src.replace(/waytosee\.js(\?.*)?$/, "waytosee-gate.js");
+  document.write('<script src="' + gateSrc + '"><\/script>');
+}
+
 // קנה מידה למסכי מחשב רחבים: הקוד גר ב-waytosee-scale.js (באותה תיקייה),
 // ונטען מכאן מיד, לפני שהעמוד מוצג.
 if (!window.__wtsScaleReady && document.currentScript) {
