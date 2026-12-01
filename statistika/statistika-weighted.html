@@ -12,6 +12,7 @@
 <title>ממוצע משוקלל ושונות משולבת: שתי כיתות, ממוצע אחד | WayToSee</title>
 <meta name="description" content="איך מחשבים ממוצע ופיזור של שתי קבוצות יחד: ממוצע משוקלל לפי גודל הקבוצה, ושונות משולבת שמחברת את הפיזור בתוך הקבוצות ואת הפער בין הממוצעים.">
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Bubbles&family=Rubik+Doodle+Shadow&display=swap">
 <link rel="stylesheet" href="../waytosee.css">
 
 <style>
@@ -79,6 +80,32 @@ body.stat-page .gaps .meanl { font-size: 12px; font-weight: bold; fill: var(--ac
 
 /* הקישור בשורת "בדף הבא": באותו צבע של הטקסט סביבו */
 body.stat-page .next-line a { color: inherit; text-underline-offset: 3px; }
+/* "לא להיבהל מהנוסחה": קישור לתחנת החשיבה, מיד מתחת לנוסחה.
+   גופן משחקי: Rubik Doodle Shadow במצב בהיר, Rubik Bubbles במצב כהה. */
+body.stat-page .container p.calm-link { text-align: center; margin: 8px 0 34px; } /* שורה ריקה לפני הפסקה הבאה */
+.calm-link a {
+  display: inline-block;
+  font-family: 'Rubik Doodle Shadow', 'Heebo', sans-serif;
+  font-size: 24px;
+  font-size: min(24px, 7cqi);
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.25s ease;
+}
+body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-serif; }
+.calm-link a:hover { transform: scale(1.06) rotate(-2deg); }
+.calm-link .calm-main { display: block; }
+/* השורה השנייה: קטנה, בגופן הרגיל של האתר */
+.calm-link .calm-sub,
+body.learning-mode .calm-link .calm-sub {
+  display: block;
+  font-family: 'Heebo', system-ui, sans-serif;
+  font-size: 16px;
+  opacity: 0.75;
+  margin-top: 2px;
+}
 </style>
 </head>
 
@@ -184,6 +211,7 @@ body.stat-page .next-line a { color: inherit; text-underline-offset: 3px; }
     <p>N הוא מספר כל התלמידים, ובכל כיתה <span class="ltr">nᵢ</span> תלמידים, ממוצע <span class="ltr">μᵢ</span> וסטיית תקן <span class="ltr">σᵢ</span>. μ הוא הממוצע המשותף.</p>
     <div class="formula-math"><math display="block" dir="ltr"><mi>μ</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><msub><mi>n</mi><mi>i</mi></msub><msub><mi>μ</mi><mi>i</mi></msub></mrow><mi>N</mi></mfrac></math></div>
     <div class="formula-math"><math display="block" dir="ltr"><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mo>∑</mo><msub><mi>n</mi><mi>i</mi></msub><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mi>N</mi></mfrac><mo>+</mo><mfrac><mrow><mo>∑</mo><msub><mi>n</mi><mi>i</mi></msub><msup><mrow><mo>(</mo><msub><mi>μ</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow><mi>N</mi></mfrac></math></div>
+    <p class="calm-link"><a href="statistika-thinking-weighted.html"><span class="calm-main">לא להיבהל מהנוסחה 😉</span></a></p>
     <div class="formula-parts" dir="ltr">
       <span class="part-in" dir="rtl">בתוך הכיתות: ממוצע משוקלל של השונויות</span>
       <span class="part-bet" dir="rtl">בין הכיתות: ממוצעי הכיתות סביב הממוצע המשותף</span>

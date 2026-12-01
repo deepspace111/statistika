@@ -12,6 +12,7 @@
 <title>מתאם ספירמן: קשר בין דירוגים | WayToSee</title>
 <meta name="description" content="מתאם ספירמן: איך מודדים קשר בין שני דירוגים, למה הוא פשוט פירסון על הדירוגים, איך מחשבים אותו מהפרשי הדירוג, ומה עושים כששתי תצפיות חולקות מקום.">
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Bubbles&family=Rubik+Doodle+Shadow&display=swap">
 <link rel="stylesheet" href="../waytosee.css">
 
 <style>
@@ -66,6 +67,32 @@ body.stat-page .scatter .axl { font-size: 11px; opacity: 0.7; direction: rtl; un
 .sb-out { font-size: 15px; line-height: 1.7; text-align: center; }
 .sb-out .ltr { font-family: 'JetBrains Mono', monospace; color: var(--num); }
 .sb-out .win { color: var(--accent); font-weight: bold; }
+/* "לא להיבהל מהנוסחה": קישור לתחנת החשיבה, מיד מתחת לנוסחה.
+   גופן משחקי: Rubik Doodle Shadow במצב בהיר, Rubik Bubbles במצב כהה. */
+body.stat-page .container p.calm-link { text-align: center; margin: 8px 0 34px; } /* שורה ריקה לפני הפסקה הבאה */
+.calm-link a {
+  display: inline-block;
+  font-family: 'Rubik Doodle Shadow', 'Heebo', sans-serif;
+  font-size: 24px;
+  font-size: min(24px, 7cqi);
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.25s ease;
+}
+body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-serif; }
+.calm-link a:hover { transform: scale(1.06) rotate(-2deg); }
+.calm-link .calm-main { display: block; }
+/* השורה השנייה: קטנה, בגופן הרגיל של האתר */
+.calm-link .calm-sub,
+body.learning-mode .calm-link .calm-sub {
+  display: block;
+  font-family: 'Heebo', system-ui, sans-serif;
+  font-size: 16px;
+  opacity: 0.75;
+  margin-top: 2px;
+}
 </style>
 </head>
 
@@ -136,7 +163,7 @@ body.stat-page .scatter .axl { font-size: 11px; opacity: 0.7; direction: rtl; un
     <p>כאן יש חמישה מתמודדים:</p>
     <div class="calc">1 − (6 × 2) ÷ (5 × (5² − 1)) = 1 − 12 ÷ 120 = <strong>0.9</strong></div>
     <p>קיבלנו קשר חיובי חזק בין הדירוגים. התוצאה מתאימה למה שראינו: רוב הסדר נשמר, ורק שני מקומות סמוכים התחלפו.</p>
-    <p class="calm-link"><a href="statistika-thinking-spearman.html">ומאיפה ה־6 בנוסחה?</a></p>
+    <p class="calm-link"><a href="statistika-thinking-spearman.html"><span class="calm-main">לא להיבהל מהנוסחה 😉</span></a></p>
   </div>
 
   <div class="section">

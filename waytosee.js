@@ -284,6 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "statistika/statistika-thinking-factorial.html": "statistika/statistika-combinatorics.html",
     "statistika/statistika-thinking-baserate.html": "statistika/statistika-bayes.html",
     "statistika/statistika-thinking-spearman.html": "statistika/statistika-spearman.html",
+    "statistika/statistika-thinking-weighted.html": "statistika/statistika-weighted.html",
     "ai/ai-self-research-log.html": "ai/ai-self-research.html",
   };
 
