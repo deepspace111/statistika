@@ -15,6 +15,8 @@
   var HANUKKAH_FIRST_EVENING = { 2026: 4 };
   // יום ההולדת: 22 בדצמבר, וא׳ בטבת (בשנת 2026 הוא חל ב-11 בדצמבר)
   var BIRTHDAYS = { all: [22], 2026: [11] };
+  // א׳ בטבת מתחיל בשקיעה של היום הקודם. בשנת 2026: 10 בדצמבר, בערך ב-16:40
+  var TEVET1_EVENING = { 2026: [10, 16, 40] };
 
   function candlesTonight() {
     var first = HANUKKAH_FIRST_EVENING[year];
@@ -43,7 +45,7 @@
     "@keyframes wtsDecTwinkle{0%,100%{opacity:.35}50%{opacity:.8}}",
     ".wts-dec-corner{position:absolute;top:18px;right:22px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:.8}",
     ".wts-dec-corner.left{right:auto;left:76px}",
-    "@media (max-width:700px){.wts-dec-corner.left{left:48px;right:auto}}",
+    "@media (max-width:700px){.wts-dec-corner.left{left:48px;right:auto;flex-direction:column;align-items:flex-end;gap:2px}.wts-dec-corner.left .wts-dec-notes{align-items:flex-end}}",
     ".wts-dec-corner .row{display:flex;align-items:flex-end;gap:10px}",
     ".wts-dec-corner svg{display:block}",
     ".wts-dec-corner .flame{animation:wtsDecFlicker 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}",
@@ -54,7 +56,7 @@
     ".wts-dec-spacer{display:none}",
     // בטלפון: הכול נכנס לפס דק אחד מעל הכותרת, והעמוד יורד קצת כדי לפנות לו מקום
     "@media (max-width:700px){" +
-      ".wts-dec-spacer{display:block;height:34px}" +
+      ".wts-dec-spacer{display:block;height:50px}" +
       ".wts-dec-corner{top:12px;right:10px;flex-direction:row-reverse;align-items:center;gap:8px}" +
       ".wts-dec-corner svg{height:22px;width:auto}" +
       ".wts-dec-notes{align-items:flex-end}" +
@@ -122,8 +124,9 @@
     var row = '<div class="row">';
 
     var candles = candlesTonight();
+    var h = "";
     if (!hanukkahOver()) {
-      var h = '<svg width="56" height="33" viewBox="0 0 74 44">';
+      h = '<svg width="56" height="33" viewBox="0 0 74 44">';
       h += '<path d="M8 30 Q37 44 66 30" stroke="#8b6b4a" stroke-width="1.6" fill="none"/>';
       h += '<line x1="37" y1="30" x2="37" y2="42" stroke="#8b6b4a" stroke-width="1.6"/>';
       h += '<line x1="28" y1="42" x2="46" y2="42" stroke="#8b6b4a" stroke-width="1.6"/>';
@@ -138,10 +141,17 @@
       h += '<line x1="37" y1="10" x2="37" y2="30" stroke="#c9b48a" stroke-width="2.6"/>';
       if (candles > 0) h += '<ellipse class="flame" cx="37" cy="6" rx="2" ry="3.6" fill="#d9a03a"/>';
       h += "</svg>";
+    }
+    var tevet = TEVET1_EVENING[year];
+    var tevetStart = tevet ? new Date(year, 11, tevet[0], tevet[1], tevet[2]).getTime() : 0;
+    var tevetEnd = tevetStart ? tevetStart + 24 * 3600 * 1000 : 0;
+    var showTevet = tevetStart && Date.now() < tevetEnd;
+    if (h || showTevet) {
       var left = document.createElement("div");
       left.className = "wts-dec-corner left";
       left.setAttribute("aria-hidden", "true");
-      left.innerHTML = h;
+      left.innerHTML = (h ? '<div class="row">' + h + "</div>" : "") +
+        (showTevet ? '<div class="wts-dec-notes"><div class="wts-dec-note" id="wtsDecTevet"></div></div>' : "");
       document.body.appendChild(left);
     }
 
@@ -168,14 +178,23 @@
     var target = new Date(year + 1, 0, 1, 0, 0, 0).getTime();
     var countEl = document.getElementById("wtsDecCount");
     var pad = function (v) { return (v < 10 ? "0" : "") + v; };
-    function tick() {
-      var left = Math.floor((target - Date.now()) / 1000);
-      if (left <= 0) { countEl.textContent = (year + 1) + " ✨"; return; }
+    function countdown(toMs, label) {
+      var left = Math.floor((toMs - Date.now()) / 1000);
       var d = Math.floor(left / 86400), hh = Math.floor(left % 86400 / 3600),
           mm = Math.floor(left % 3600 / 60), ss = left % 60;
       var clock = '<span class="wts-dec-clock">' + pad(hh) + ":" + pad(mm) + ":" + pad(ss) + "</span>";
       var days = d === 0 ? "" : (d === 1 ? "יום אחד ו־" : d + " ימים ו־");
-      countEl.innerHTML = "עוד " + days + clock + " ל־" + (year + 1);
+      return "עוד " + days + clock + " ל־" + label;
+    }
+    var tevetEl = document.getElementById("wtsDecTevet");
+    function tick() {
+      var now = Date.now();
+      countEl.innerHTML = target - now <= 0 ? (year + 1) + " ✨" : countdown(target, year + 1);
+      if (tevetEl) {
+        if (now >= tevetEnd) tevetEl.textContent = "";
+        else if (now >= tevetStart) tevetEl.textContent = "היום א׳ בטבת";
+        else tevetEl.innerHTML = countdown(tevetStart, "א׳ בטבת");
+      }
       setTimeout(tick, 1000 - (Date.now() % 1000));
     }
     tick();
