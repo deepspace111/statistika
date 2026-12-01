@@ -62,6 +62,7 @@
       ".wts-dec-notes{align-items:flex-start}" +
       ".wts-dec-note{font-size:10px}" +
     "}",
+    "@media (max-width:380px){.wts-dec-note{font-size:9px;letter-spacing:0}}",
     "@media (prefers-reduced-motion:reduce){.wts-dec-snow{display:none}.wts-dec-lights .bulb,.wts-dec-corner .flame{animation:none}}"
   ].join("\n");
 
