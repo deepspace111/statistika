@@ -43,14 +43,23 @@
     "@keyframes wtsDecTwinkle{0%,100%{opacity:.35}50%{opacity:.8}}",
     ".wts-dec-corner{position:absolute;top:18px;right:22px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:.8}",
     ".wts-dec-corner.left{right:auto;left:76px}",
-    "@media (max-width:700px){.wts-dec-corner.left{left:56px;transform-origin:top left}}",
+    "@media (max-width:700px){.wts-dec-corner.left{left:48px;right:auto}}",
     ".wts-dec-corner .row{display:flex;align-items:flex-end;gap:10px}",
     ".wts-dec-corner svg{display:block}",
     ".wts-dec-corner .flame{animation:wtsDecFlicker 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}",
     "@keyframes wtsDecFlicker{0%,100%{transform:scale(1,1)}50%{transform:scale(.9,1.12)}}",
     ".wts-dec-clock{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate;display:inline-block}",
-    ".wts-dec-note{font-size:12px;color:var(--text-dim);letter-spacing:.3px;white-space:nowrap}",
-    "@media (max-width:700px){.wts-dec-corner{top:12px;right:12px;transform:scale(.85);transform-origin:top right}}",
+    ".wts-dec-note{font-size:11px;color:var(--text-dim);letter-spacing:.3px;white-space:nowrap}",
+    ".wts-dec-notes{display:flex;flex-direction:column;align-items:center;gap:2px}",
+    ".wts-dec-spacer{display:none}",
+    // בטלפון: הכול נכנס לפס דק אחד מעל הכותרת, והעמוד יורד קצת כדי לפנות לו מקום
+    "@media (max-width:700px){" +
+      ".wts-dec-spacer{display:block;height:34px}" +
+      ".wts-dec-corner{top:12px;right:10px;flex-direction:row-reverse;align-items:center;gap:8px}" +
+      ".wts-dec-corner svg{height:22px;width:auto}" +
+      ".wts-dec-notes{align-items:flex-end}" +
+      ".wts-dec-note{font-size:10px}" +
+    "}",
     "@media (prefers-reduced-motion:reduce){.wts-dec-snow{display:none}.wts-dec-lights .bulb,.wts-dec-corner .flame{animation:none}}"
   ].join("\n");
 
@@ -63,6 +72,11 @@
     style.id = "wtsDecember";
     style.textContent = css;
     document.head.appendChild(style);
+
+    var spacer = document.createElement("div");
+    spacer.className = "wts-dec-spacer";
+    spacer.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(spacer, document.body.firstChild);
 
     // שלג עדין: מעט פתיתים, איטיים ושקופים
     var snow = document.createElement("div");
@@ -109,7 +123,7 @@
 
     var candles = candlesTonight();
     if (!hanukkahOver()) {
-      var h = '<svg width="74" height="44" viewBox="0 0 74 44">';
+      var h = '<svg width="56" height="33" viewBox="0 0 74 44">';
       h += '<path d="M8 30 Q37 44 66 30" stroke="#8b6b4a" stroke-width="1.6" fill="none"/>';
       h += '<line x1="37" y1="30" x2="37" y2="42" stroke="#8b6b4a" stroke-width="1.6"/>';
       h += '<line x1="28" y1="42" x2="46" y2="42" stroke="#8b6b4a" stroke-width="1.6"/>';
@@ -131,7 +145,7 @@
       document.body.appendChild(left);
     }
 
-    var t = '<svg width="34" height="46" viewBox="0 0 34 46">';
+    var t = '<svg width="26" height="35" viewBox="0 0 34 46">';
     t += '<polygon points="17,4 30,20 4,20" fill="#6f7f3a"/>';
     t += '<polygon points="17,12 32,30 2,30" fill="#66763a"/>';
     t += '<polygon points="17,20 34,40 0,40" fill="#5d6c35"/>';
@@ -144,9 +158,9 @@
     t += "</svg>";
     row += t + "</div>";
 
-    var html = row;
+    var html = row + '<div class="wts-dec-notes">';
     if (isBirthday) html += '<div class="wts-dec-note">היום יום הולדת</div>';
-    html += '<div class="wts-dec-note" id="wtsDecCount"></div>';
+    html += '<div class="wts-dec-note" id="wtsDecCount"></div></div>';
     corner.innerHTML = html;
     document.body.appendChild(corner);
 
