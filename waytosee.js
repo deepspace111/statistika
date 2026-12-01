@@ -4,6 +4,12 @@ if (document.currentScript) {
   document.write('<script src="' + gateSrc + '"><\/script>');
 }
 
+// אווירת דצמבר: הקישוטים גרים ב-waytosee-december.js (באותה תיקייה), ופועלים רק בדצמבר.
+if (document.currentScript) {
+  const decSrc = document.currentScript.src.replace(/waytosee\.js(\?.*)?$/, "waytosee-december.js");
+  document.write('<script src="' + decSrc + '"><\/script>');
+}
+
 // קנה מידה למסכי מחשב רחבים: הקוד גר ב-waytosee-scale.js (באותה תיקייה),
 // ונטען מכאן מיד, לפני שהעמוד מוצג.
 if (!window.__wtsScaleReady && document.currentScript) {
@@ -275,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "statistika/statistika-thinking-demorgan.html": "statistika/statistika-sets.html",
     "statistika/statistika-thinking-factorial.html": "statistika/statistika-combinatorics.html",
     "statistika/statistika-thinking-baserate.html": "statistika/statistika-bayes.html",
+    "statistika/statistika-thinking-spearman.html": "statistika/statistika-spearman.html",
     "ai/ai-self-research-log.html": "ai/ai-self-research.html",
   };
 

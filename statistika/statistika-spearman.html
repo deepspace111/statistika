@@ -33,6 +33,39 @@ math { font-family: "WTS Math", "Latin Modern Math", "Cambria Math", "STIX Two M
 body.stat-page .container h3 { font-size: 19px; margin: 16px 0 6px; font-weight: 700; color: var(--text); }
 .bridge { text-align: center; font-size: 20px; font-weight: bold; margin: 14px 0; }
 .mini-q { font-weight: bold; }
+
+.stat-page { --cpos: #8a9a5b; --cneg: #8b6b4a; }
+body.learning-mode { --cpos: #4fb3ff; --cneg: #b59cf2; }
+
+/* ===== ארגז השופטים ===== */
+.judges { display: block; width: 100%; height: auto; direction: ltr; touch-action: manipulation; }
+.judges .link { stroke: var(--cpos); stroke-width: 2.2; opacity: 0.85; }
+.judges .link.cross { stroke: var(--cneg); }
+.judges .card rect { fill: var(--panel); stroke: var(--panel-border); stroke-width: 1.2; }
+.judges .card text { fill: currentColor; text-anchor: middle; font-size: 15px; font-family: 'Heebo', sans-serif; }
+.judges .card.pick { cursor: pointer; }
+.judges .card.pick:hover rect { stroke: var(--accent); }
+.judges .card.sel rect { stroke: var(--accent); stroke-width: 2.4; }
+.judges .rowlbl { fill: currentColor; font-size: 12px; opacity: 0.7; text-anchor: start; direction: rtl; unicode-bidi: plaintext; font-family: 'Heebo', sans-serif; }
+.judges .place { fill: currentColor; font-size: 11px; opacity: 0.55; text-anchor: middle; font-family: 'JetBrains Mono', monospace; }
+
+/* ===== פירסון מול ספירמן ===== */
+.scatter .pt { fill: currentColor; opacity: 0.8; }
+.scatter .pt.out { fill: var(--cneg); opacity: 1; }
+.scatter .grid { stroke: currentColor; stroke-width: 1; opacity: 0.12; }
+.scatter .drag { cursor: grab; }
+body.stat-page .scatter .axl { font-size: 11px; opacity: 0.7; direction: rtl; unicode-bidi: plaintext; }
+
+.sb-btns { display: flex; gap: 8px; justify-content: center; margin: 6px 0; flex-wrap: wrap; }
+.sb-btns button {
+  font: inherit; font-size: 14px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: 999px; padding: 3px 14px; cursor: pointer;
+}
+.sb-btns button:hover { border-color: var(--accent); }
+.sb-out { font-size: 15px; line-height: 1.7; text-align: center; }
+.sb-out .ltr { font-family: 'JetBrains Mono', monospace; color: var(--num); }
+.sb-out .win { color: var(--accent); font-weight: bold; }
 </style>
 </head>
 
@@ -78,10 +111,6 @@ body.stat-page .container h3 { font-size: 19px; margin: 16px 0 6px; font-weight:
     <p>במצב הראשון הסדר זהה. בשני הוא הפוך. בשלישי נשמר רוב הסדר, עם החלפה קטנה.</p>
   </div>
 
-</div>
-
-<div class="col">
-
   <div class="section">
     <h2>השם: מתאם ספירמן</h2>
     <p>מתאם ספירמן מודד את כיוון הקשר ואת עוצמתו לפי הדירוגים של התצפיות.</p>
@@ -90,6 +119,10 @@ body.stat-page .container h3 { font-size: 19px; margin: 16px 0 6px; font-weight:
     <p>כשמתחילים מערכים מספריים, מדרגים את הערכים בכל משתנה בנפרד. אחר כך מחשבים מתאם פירסון בין שתי רשימות הדירוגים. כך עוברים מבדיקת הקשר בין הערכים לבדיקת הקשר בין מיקומיהם היחסיים.</p>
     <p>בדוגמת השופטים כבר קיבלנו דירוגים מוכנים. פירסון על שתי עמודות המקומות הוא בדיוק ספירמן.</p>
   </div>
+
+</div>
+
+<div class="col">
 
   <div class="section">
     <h2>מהפרשי דירוג למספר אחד</h2>
@@ -103,11 +136,8 @@ body.stat-page .container h3 { font-size: 19px; margin: 16px 0 6px; font-weight:
     <p>כאן יש חמישה מתמודדים:</p>
     <div class="calc">1 − (6 × 2) ÷ (5 × (5² − 1)) = 1 − 12 ÷ 120 = <strong>0.9</strong></div>
     <p>קיבלנו קשר חיובי חזק בין הדירוגים. התוצאה מתאימה למה שראינו: רוב הסדר נשמר, ורק שני מקומות סמוכים התחלפו.</p>
+    <p class="calm-link"><a href="statistika-thinking-spearman.html">ומאיפה ה־6 בנוסחה?</a></p>
   </div>
-
-</div>
-
-<div class="col">
 
   <div class="section">
     <h2>מה המספר אומר?</h2>
@@ -119,12 +149,45 @@ body.stat-page .container h3 { font-size: 19px; margin: 16px 0 6px; font-weight:
       <tr><td>ערך קרוב לאפס</td><td>קשר חלש במובן של מגמת עלייה או ירידה עקבית</td></tr>
     </table>
     <p>אפס אינו מוכיח שאין שום קשר. ייתכן דפוס שהמדד אינו מתאר היטב.</p>
+  </div>
 
-    <h3>האם קשר מושלם חייב להיות קו ישר?</h3>
+  <div class="section">
+    <h2>נקודה רחוקה, סדר שנשמר</h2>
+    <p>חוזרים לשמונת הסטודנטים מעמוד פירסון: שעות שינה וציון קשב. עכשיו מצטרף סטודנט שישן 16 שעות וקיבל 80.</p>
+    <p>הוא ישן הכי הרבה וקיבל את הציון הכי גבוה, ולכן הסדר נשמר. אבל הנקודה שלו רחוקה מאוד מהקו.</p>
+    <svg class="hist scatter" id="psSvg" viewBox="0 0 320 210" role="img" aria-label="דיאגרמת פיזור של שינה וקשב, עם מתאם פירסון ומתאם ספירמן שמתעדכנים"></svg>
+    <div class="sb-btns">
+      <button type="button" id="psAdd">הוספת הסטודנט</button>
+      <button type="button" id="psReset">חזרה לנתונים</button>
+    </div>
+    <div class="sb-out" id="psTxt"></div>
+    <p>פירסון מודד עד כמה הנקודות קרובות לקו ישר, ולכן נקודה רחוקה מושכת אותו. ספירמן רואה רק את הסדר, והסטודנט החדש פשוט נמצא במקום האחרון בשני המשתנים, הכי הרבה שינה והציון הכי גבוה. גררו נקודות ובדקו מתי שני המדדים מגיבים אחרת.</p>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>האם קשר מושלם חייב להיות קו ישר?</h2>
     <p>ניקח את הערכים <span class="ltr" dir="ltr">1, 2, 3, 4, 5</span> ונשווה אותם לריבועיהם: <span class="ltr" dir="ltr">1, 4, 9, 16, 25</span>.</p>
     <p>הערכים עולים יחד, אבל העלייה נעשית תלולה יותר. מתאם פירסון הוא כ־0.98, כלומר קשר ליניארי חזק מאוד. מתאם ספירמן הוא 1, משום שסדר הערכים זהה לחלוטין בשני המשתנים.</p>
     <p>שני המדדים מתארים היבטים שונים: פירסון בודק עד כמה הנקודות קרובות לקו ישר, וספירמן עד כמה הסדר נשמר.</p>
     <p>קשר ששומר על כיוון העלייה או הירידה נקרא <strong>קשר מונוטוני</strong>. ספירמן נועד למדוד קשר כזה, גם כשהוא אינו ישר.</p>
+  </div>
+
+  <div class="section">
+    <h2>ארגז השופטים</h2>
+    <p>הסדר של שופט א׳ קבוע. לחצו על שני מתמודדים בשורה של שופט ב׳, והם יחליפו מקומות.</p>
+    <p>כל קו מחבר מתמודד לשני המקומות שלו. כשהשופטים מסכימים, הקווים ישרים. כל הצטלבות היא זוג מתמודדים שהשופטים הפכו ביניהם את הסדר.</p>
+    <svg class="judges" id="jgSvg" viewBox="0 0 320 170" role="img" aria-label="שני דירוגים של חמישה מתמודדים, עם קווים שמחברים כל מתמודד לשני המקומות שלו"></svg>
+    <div class="sb-out" id="jgTxt"></div>
+    <div class="sb-btns">
+      <button type="button" id="jgSame">אותו סדר</button>
+      <button type="button" id="jgRev">סדר הפוך</button>
+      <button type="button" id="jgStart">חזרה לדוגמה</button>
+    </div>
+    <p>אתגר: מצאו סדר שבו <span class="ltr" dir="ltr">r<sub>s</sub> = 0</span>.</p>
   </div>
 
   <div class="section">
@@ -148,6 +211,140 @@ body.stat-page .container h3 { font-size: 19px; margin: 16px 0 6px; font-weight:
 </div>
 
 </div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  function add(svg, name, attrs, text) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  }
+  const fmt = v => { const r = Math.round(v * 100) / 100; return (r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
+  function pearson(xs, ys) {
+    const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+    let c = 0, vx = 0, vy = 0;
+    for (let i = 0; i < n; i++) { c += (xs[i] - mx) * (ys[i] - my); vx += (xs[i] - mx) ** 2; vy += (ys[i] - my) ** 2; }
+    return vx && vy ? c / Math.sqrt(vx * vy) : 0;
+  }
+  // דירוג מהקטן לגדול. ערכים שווים מקבלים את ממוצע המקומות, כמו בעמוד
+  function ranks(v) {
+    const idx = v.map((x, i) => i).sort((a, b) => v[a] - v[b]);
+    const r = new Array(v.length);
+    for (let i = 0; i < idx.length;) {
+      let j = i;
+      while (j + 1 < idx.length && v[idx[j + 1]] === v[idx[i]]) j++;
+      for (let k = i; k <= j; k++) r[idx[k]] = (i + j) / 2 + 1;
+      i = j + 1;
+    }
+    return r;
+  }
+
+  // ===== ארגז השופטים =====
+  const NAMES = ["א", "ב", "ג", "ד", "ה"];
+  const START = [1, 3, 2, 4, 5];           // המקום של כל מתמודד אצל שופט ב׳
+  let b = START.slice(), sel = -1;
+  const jg = $("jgSvg");
+  const PX = place => 250 - (place - 1) * 52;  // מקום 1 בצד ימין
+  const TOP = 22, BOT = 118, W = 40, H = 30;
+
+  function drawJudges() {
+    jg.textContent = "";
+    add(jg, "text", { class: "rowlbl", x: 318, y: TOP - 6 }, "שופט א׳");
+    add(jg, "text", { class: "rowlbl", x: 318, y: BOT + H + 18 }, "שופט ב׳");
+    for (let p = 1; p <= 5; p++) {
+      add(jg, "text", { class: "place", x: PX(p), y: TOP - 6 }, p);
+      add(jg, "text", { class: "place", x: PX(p), y: BOT + H + 18 }, p);
+    }
+    for (let i = 0; i < 5; i++) {
+      let crosses = false;
+      for (let j = 0; j < 5; j++) if (j !== i && ((i + 1) - (j + 1)) * (b[i] - b[j]) < 0) crosses = true;
+      add(jg, "line", { class: "link" + (crosses ? " cross" : ""), x1: PX(i + 1), y1: TOP + H, x2: PX(b[i]), y2: BOT });
+    }
+    for (let i = 0; i < 5; i++) {
+      const g = add(jg, "g", { class: "card" });
+      add(g, "rect", { x: PX(i + 1) - W / 2, y: TOP, width: W, height: H, rx: 8 });
+      add(g, "text", { x: PX(i + 1), y: TOP + 20 }, NAMES[i]);
+    }
+    for (let i = 0; i < 5; i++) {
+      const g = add(jg, "g", { class: "card pick" + (sel === i ? " sel" : "") });
+      add(g, "rect", { x: PX(b[i]) - W / 2, y: BOT, width: W, height: H, rx: 8 });
+      add(g, "text", { x: PX(b[i]), y: BOT + 20 }, NAMES[i]);
+      g.addEventListener("click", () => {
+        if (sel < 0) sel = i;
+        else if (sel === i) sel = -1;
+        else { const t = b[sel]; b[sel] = b[i]; b[i] = t; sel = -1; }
+        drawJudges();
+      });
+    }
+    let d2 = 0, cr = 0;
+    for (let i = 0; i < 5; i++) d2 += ((i + 1) - b[i]) ** 2;
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (((i + 1) - (j + 1)) * (b[i] - b[j]) < 0) cr++;
+    const rs = 1 - 6 * d2 / (5 * 24);
+    let html = 'Σd² = <span class="ltr">' + d2 + '</span> &nbsp;·&nbsp; r<sub>s</sub> = <span class="ltr"><strong>' + fmt(rs) + "</strong></span>" +
+      "<br>הצטלבויות: " + '<span class="ltr">' + cr + "</span>";
+    if (d2 === 20) html += '<br><span class="win">הצלחתם: r<sub>s</sub> = 0. אין מגמה עקבית של הסכמה או של היפוך.</span>';
+    $("jgTxt").innerHTML = html;
+  }
+  $("jgSame").addEventListener("click", () => { b = [1, 2, 3, 4, 5]; sel = -1; drawJudges(); });
+  $("jgRev").addEventListener("click", () => { b = [5, 4, 3, 2, 1]; sel = -1; drawJudges(); });
+  $("jgStart").addEventListener("click", () => { b = START.slice(); sel = -1; drawJudges(); });
+  drawJudges();
+
+  // ===== פירסון מול ספירמן =====
+  const DATA = [[4,58],[5,62],[6,70],[7,68],[7,72],[8,74],[9,78],[10,78]];
+  const EXTRA = [16, 80];
+  const L = 34, R = 308, T = 12, B = 176;
+  const X = x => L + (x - 3) * (R - L) / 14;
+  const Y = y => B - (y - 50) * (B - T) / 40;
+  const fx = px => 3 + (px - L) * 14 / (R - L);
+  const fy = py => 50 + (B - py) * 40 / (B - T);
+  const svg = $("psSvg");
+  let pts = DATA.map(p => p.slice()), hasExtra = false, dragI = -1;
+
+  function drawPS() {
+    svg.textContent = "";
+    for (let x = 4; x <= 16; x += 2) add(svg, "line", { class: "grid", x1: X(x), y1: T, x2: X(x), y2: B });
+    for (let y = 60; y <= 80; y += 10) add(svg, "line", { class: "grid", x1: L, y1: Y(y), x2: R, y2: Y(y) });
+    add(svg, "line", { class: "axis", x1: L, y1: B, x2: R, y2: B });
+    add(svg, "line", { class: "axis", x1: L, y1: T, x2: L, y2: B });
+    for (let x = 4; x <= 16; x += 4) add(svg, "text", { class: "lbl", x: X(x), y: B + 13 }, x);
+    for (let y = 60; y <= 80; y += 10) add(svg, "text", { class: "lbl", x: L - 6, y: Y(y) + 4, style: "text-anchor:end" }, y);
+    add(svg, "text", { class: "axl", x: (L + R) / 2, y: B + 28 }, "שעות שינה");
+    add(svg, "text", { class: "axl", x: 8, y: (T + B) / 2, transform: "rotate(-90 8 " + (T + B) / 2 + ")" }, "ציון קשב");
+    pts.forEach(([x, y], i) => {
+      const c = add(svg, "circle", { class: "pt drag" + (hasExtra && i === pts.length - 1 ? " out" : ""), cx: X(x), cy: Y(y), r: 6 });
+      c.dataset.i = i;
+    });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const rp = pearson(xs, ys), rs = pearson(ranks(xs), ranks(ys));
+    let html = 'פירסון: <span class="ltr"><strong>' + fmt(rp) + '</strong></span> &nbsp;·&nbsp; ספירמן: <span class="ltr"><strong>' + fmt(rs) + "</strong></span>";
+    if (hasExtra) {
+      const bx = DATA.map(p => p[0]), by = DATA.map(p => p[1]);
+      html += '<br>בלי הסטודנט החדש: פירסון <span class="ltr">' + fmt(pearson(bx, by)) + '</span>, ספירמן <span class="ltr">' + fmt(pearson(ranks(bx), ranks(by))) + "</span>";
+    }
+    $("psTxt").innerHTML = html;
+  }
+  function toData(evt) {
+    const r = svg.getBoundingClientRect();
+    const px = (evt.clientX - r.left) * 320 / r.width, py = (evt.clientY - r.top) * 210 / r.height;
+    return [Math.max(3.5, Math.min(16.5, Math.round(fx(px) * 2) / 2)), Math.max(51, Math.min(89, Math.round(fy(py))))];
+  }
+  svg.addEventListener("pointerdown", e => {
+    if (e.target.dataset && e.target.dataset.i != null) { dragI = +e.target.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  svg.addEventListener("pointermove", e => { if (dragI >= 0) { pts[dragI] = toData(e); drawPS(); } });
+  svg.addEventListener("pointerup", () => { dragI = -1; });
+  svg.addEventListener("pointercancel", () => { dragI = -1; });
+  svg.style.touchAction = "none";
+  $("psAdd").addEventListener("click", () => { if (!hasExtra) { pts.push(EXTRA.slice()); hasExtra = true; drawPS(); } });
+  $("psReset").addEventListener("click", () => { pts = DATA.map(p => p.slice()); hasExtra = false; drawPS(); });
+  drawPS();
+})();
+</script>
 
 <script>
   // המשולש מחזיר לרשימת הנושאים של הסטטיסטיקה.
