@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FTM28BMBXC"></script>
+<script src="../waytosee-analytics.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>מאונים ורבעונים: איזה ציון צריך? | WayToSee</title>
+<meta name="description" content="מאונים, רבעונים, טווח בין־רבעוני ודיאגרמת תיבה: איך מוצאים את הציון שנמצא במיקום יחסי נתון, על אותם 20 ציונים.">
+
+<link rel="stylesheet" href="../waytosee.css">
+
+<style>
+/* שלד העמוד נמצא ב-waytosee.css תחת body.stat-page. כאן רק הייחודי לעמוד הזה. */
+
+.stat-page { --cpos: #8a9a5b; --cneg: #8b6b4a; }
+body.learning-mode { --cpos: #4fb3ff; --cneg: #b59cf2; }
+
+.steps { margin: 6px 0 10px; padding-inline-start: 22px; }
+.steps li { margin-bottom: 4px; }
+.aside { font-size: 14px; opacity: 0.75; }
+
+/* ארבע קבוצות של חמישה ציונים */
+.quarters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.quarters div {
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 6px 2px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.quarters div.mid { background: color-mix(in srgb, var(--cpos) 16%, transparent); }
+.cuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 13px; opacity: 0.8; margin-top: -4px; }
+.cuts span { text-align: left; position: relative; left: -15px; white-space: nowrap; }
+
+/* דיאגרמת תיבה */
+.boxplot { display: block; width: 100%; height: auto; direction: ltr; }
+.boxplot .pt { fill: currentColor; opacity: 0.75; }
+.boxplot .pt.drag { fill: var(--cneg); opacity: 1; cursor: grab; }
+.boxplot .box { fill: color-mix(in srgb, var(--cpos) 22%, transparent); stroke: var(--cpos); stroke-width: 2; }
+.boxplot .med { stroke: var(--cpos); stroke-width: 3; }
+.boxplot .wh { stroke: var(--cpos); stroke-width: 2; }
+.boxplot .out { fill: none; stroke: var(--cneg); stroke-width: 2; }
+.boxplot .fence { stroke: var(--cneg); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
+body.stat-page .boxplot .tag { font-size: 11px; opacity: 0.75; text-anchor: middle; }
+.sb-out { font-size: 15px; line-height: 1.8; text-align: center; }
+.sb-out .ltr { font-family: 'JetBrains Mono', monospace; color: var(--num); }
+</style>
+</head>
+
+<body class="stat-page">
+
+<div class="rain" id="rain"></div>
+
+<h1 class="page-title">איזה ציון צריך?</h1>
+<p class="page-subtitle">מאונים ורבעונים</p>
+
+<div class="container">
+
+<div class="col">
+
+  <div class="section">
+    <h2>הצורך</h2>
+    <p>הוא לדעת איזה ציון צריך כדי להיות מעל אחוז מסוים מהכיתה.</p>
+    <p>מלגה ניתנת רק לרבע העליון של הכיתה. מה הציון שצריך לעבור כדי לקבל אותה?</p>
+    <p>בשפה סטטיסטית: מחפשים את <strong>המאון ה־75</strong> כציון סף. מסמנים אותו <span class="ltr" dir="ltr">P<sub>75</sub></span>.</p>
+  </div>
+
+  <div class="section">
+    <h2>איך מחשבים</h2>
+    <p>יש כמה שיטות מקובלות. בעמוד הזה משתמשים לאורך כל הדרך בשיטת המיקום <span class="ltr" dir="ltr">(n+1)·p</span>:</p>
+    <ol class="steps">
+      <li>מסדרים את הנתונים מהקטן לגדול.</li>
+      <li>מוצאים את המיקום: <span class="ltr" dir="ltr">L = (n+1)·p</span>. כאן <span class="ltr" dir="ltr">n = 20</span>, ו־p הוא המאון כשבר, למשל 0.25.</li>
+      <li>אם L יוצא בין שני מקומות, מתקדמים מהערך הראשון לשני לפי החלק העשרוני של L.</li>
+    </ol>
+    <p>המאון ה־25:</p>
+    <div class="calc">L = 21 × 0.25 = 5.25</div>
+    <p>המקום ה־5 הוא 70, והמקום ה־6 הוא 72. מתקדמים רבע מהדרך ביניהם:</p>
+    <div class="calc">70 + 0.25 × (72 − 70) = <strong>70.5</strong></div>
+  </div>
+
+  <div class="section">
+    <h2>חוזרים למלגה</h2>
+    <p>המלגה ניתנת לרבע העליון, ולכן מחפשים את המאון ה־75:</p>
+    <div class="calc">L = 21 × 0.75 = 15.75</div>
+    <p>המקומות ה־15 וה־16 הם שניהם 85, ולכן המאון ה־75 הוא <strong>85</strong>, בדיוק <span class="ltr" dir="ltr">Q<sub>3</sub></span>.</p>
+    <p>אבל שלושה תלמידים קיבלו 85. מעל 85 יש 4 תלמידים, כלומר 20%. מ־85 ומעלה יש 7 תלמידים, כלומר 35%. אף סף ציון לא בוחר בדיוק את חמשת העליונים.</p>
+    <p>מכיוון ששלושה תלמידים קיבלו 85, כדי להעניק מלגה בדיוק ל־25% מהכיתה נדרש כלל הכרעה בין בעלי הציון הזהה.</p>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>אותה שאלה, בכיוון ההפוך</h2>
+    <p>בעמוד הקודם שאלנו: יש לי 80, כמה אחוזים מתחתיי? יצא 55%.</p>
+    <p>כאן שואלים הפוך: אני רוצה להיות מעל 75%, איזה ציון זה?</p>
+    <p>מאון ואחוזון הם שני שמות לאותו מושג. מה שמשתנה הוא רק כיוון השאלה: מציון למיקום יחסי, או ממיקום יחסי לציון.</p>
+  </div>
+
+  <div class="section">
+    <h2>רבעונים</h2>
+    <p>שלושה מאונים מקבלים שם משלהם, כי הם מחלקים את הנתונים לארבעה חלקים שווים:</p>
+    <p><span class="ltr" dir="ltr">Q<sub>1</sub> = P<sub>25</sub></span> &nbsp;·&nbsp; <span class="ltr" dir="ltr">Q<sub>2</sub> = P<sub>50</sub></span> &nbsp;·&nbsp; <span class="ltr" dir="ltr">Q<sub>3</sub> = P<sub>75</sub></span></p>
+    <p>20 הציונים מהעמוד הקודם, מסודרים ומחולקים לארבע קבוצות של חמישה:</p>
+    <div class="quarters">
+      <div>58<br>64<br>66<br>69<br>70</div>
+      <div class="mid">72<br>73<br>74<br>77<br>78</div>
+      <div class="mid">79<br>81<br>83<br>85<br>85</div>
+      <div>85<br>88<br>90<br>92<br>95</div>
+    </div>
+    <div class="cuts"><span>↑ Q₁</span><span>↑ Q₂</span><span>↑ Q₃</span><span></span></div>
+    <p>הרבעון הראשון, <span class="ltr" dir="ltr">Q<sub>1</sub></span>, הוא 70.5. הרבעון השני, <span class="ltr" dir="ltr">Q<sub>2</sub></span>, הוא החציון, 78.5. הרבעון השלישי, <span class="ltr" dir="ltr">Q<sub>3</sub></span>, הוא 85.</p>
+    <p>בדוגמה הזאת החלוקה יוצאת בדיוק לארבע קבוצות של חמישה. כשיש ציונים זהים בגבולות, הרבעונים לא תמיד מפרידים לקבוצות שוות בדיוק.</p>
+  </div>
+
+  <div class="section">
+    <h2>טווח בין־רבעוני</h2>
+    <p>הטווח הרגיל, מהנמוך לגבוה, תלוי בשני ציונים בלבד, הקיצוניים ביותר. מספיק תלמיד אחד חריג כדי לשנות אותו.</p>
+    <p>הטווח הבין־רבעוני מודד את הרוחב של חצי הכיתה האמצעי, שתי הקבוצות הצבועות:</p>
+    <div class="calc"><span class="ltr" dir="ltr">IQR = Q<sub>3</sub> − Q<sub>1</sub></span></div>
+    <div class="calc">85 − 70.5 = <strong>14.5</strong></div>
+    <p>הוא עמיד לערכים קיצוניים. ציון קיצוני שזז עוד יותר לקצה משנה את הטווח הרגיל, אבל לא נוגע ברבעונים.</p>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>דיאגרמת תיבה</h2>
+    <p>כל מה שבעמוד בתמונה אחת: התיבה נמתחת בין <span class="ltr" dir="ltr">Q<sub>1</sub></span> ל־<span class="ltr" dir="ltr">Q<sub>3</sub></span>, הקו בתוכה הוא החציון, והשפמים מגיעים עד הערכים הקיצוניים ביותר שאינם חריגים.</p>
+    <p>ציון נחשב חריג כשהוא רחוק מהתיבה יותר מפי 1.5 מה־IQR. זה כלל מקובל. הציון מוצג כעיגול נפרד, והשפם נעצר לפניו.</p>
+    <p>גררו את הציון הנמוך ביותר, 58, שמאלה:</p>
+    <svg class="boxplot" id="bpSvg" viewBox="0 0 320 150" role="img" aria-label="דיאגרמת תיבה של 20 הציונים, עם ציון נמוך שאפשר לגרור"></svg>
+    <div class="sb-out" id="bpTxt"></div>
+    <p class="aside">להעמקה: שיטות שונות לחישוב רבעונים יכולות לתת תוצאות קצת שונות. גם בתוכנת SPSS, טבלת המאונים מחושבת בשיטת <span class="ltr" dir="ltr">(n+1)·p</span>, אבל גבולות התיבה בדיאגרמה מחושבים בשיטה אחרת. בנתונים שלנו היא נותנת <span class="ltr" dir="ltr">Q<sub>1</sub> = 71</span>.</p>
+  </div>
+
+  <div class="section">
+    <h2>מה רואים בתיבה</h2>
+    <ul class="steps">
+      <li><strong>רוחב התיבה:</strong> תיבה צרה אומרת שחצי הכיתה האמצעי צפוף. תיבה רחבה אומרת שהוא מפוזר.</li>
+      <li><strong>סימטריה:</strong> חציון שלא נמצא באמצע התיבה, או שפמים באורכים שונים, יכולים לרמוז על התפלגות לא סימטרית. בנתונים שלנו השפם השמאלי קצת ארוך יותר, כי יש כמה ציונים נמוכים. כדי לקבוע את צורת ההתפלגות, התיבה לבדה לא מספיקה.</li>
+      <li><strong>עיגול נפרד:</strong> ציון חריג. כדאי לבדוק אותו לפני שמחשבים ממוצע.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>לסיכום</h2>
+    <p>מאון עונה על השאלה איזה ציון נמצא במיקום יחסי נתון. רבעונים הם שלושה מאונים שמחלקים את הנתונים לארבעה חלקים. הטווח הבין־רבעוני מודד את חצי הכיתה האמצעי, ודיאגרמת התיבה מציגה את כולם יחד.</p>
+    <p class="next-line">בדף הבא: חוזרים לציון התקן שהוזכר בעמוד מיקום יחסי. ידוע לך ציון התקן, ואתה רוצה לדעת מה הציון? ומה קורה לכיתה שלמה כשממירים אותה? ← ציוני תקן: סרגל אחד לכל הציונים</p>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  function add(svg, name, attrs, text) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  }
+  const BASE = [64,66,69,70,72,73,74,77,78,79,81,83,85,85,85,88,90,92,95];
+  let low = 58;
+  // רבעונים לפי מיקום (n+1)·p עם אינטרפולציה, אותה שיטה כמו בטקסט העמוד
+  function q(sorted, p) {
+    const pos = (sorted.length + 1) * p, i = Math.floor(pos), f = pos - i;
+    if (i < 1) return sorted[0];
+    if (i >= sorted.length) return sorted[sorted.length - 1];
+    return sorted[i - 1] + f * (sorted[i] - sorted[i - 1]);
+  }
+  const L = 16, R = 296, X = v => L + (v - 30) * (R - L) / 70;
+  const svg = $("bpSvg");
+  const fmt = v => (Math.round(v * 100) / 100).toString();
+
+  function draw() {
+    const data = [low].concat(BASE).sort((a, b) => a - b);
+    const q1 = q(data, 0.25), q2 = q(data, 0.5), q3 = q(data, 0.75), iqr = q3 - q1;
+    const lf = q1 - 1.5 * iqr, hf = q3 + 1.5 * iqr;
+    const inside = data.filter(v => v >= lf && v <= hf);
+    const wl = Math.min.apply(null, inside), wr = Math.max.apply(null, inside);
+    svg.textContent = "";
+    // הציונים עצמם, בשורה למעלה
+    const seen = {};
+    data.forEach(v => {
+      seen[v] = (seen[v] || 0) + 1;
+      const c = add(svg, "circle", { class: "pt" + (v === low ? " drag" : ""), cx: X(v), cy: 22 - (seen[v] - 1) * 8, r: v === low ? 6 : 3.5 });
+      if (v === low) c.dataset.drag = "1";
+    });
+    // גבולות החריגים
+    add(svg, "line", { class: "fence", x1: X(lf), y1: 48, x2: X(lf), y2: 112 });
+    add(svg, "text", { class: "tag", x: X(lf), y: 124 }, "גבול");
+    // שפמים, תיבה וחציון
+    add(svg, "line", { class: "wh", x1: X(wl), y1: 80, x2: X(q1), y2: 80 });
+    add(svg, "line", { class: "wh", x1: X(q3), y1: 80, x2: X(wr), y2: 80 });
+    add(svg, "line", { class: "wh", x1: X(wl), y1: 70, x2: X(wl), y2: 90 });
+    add(svg, "line", { class: "wh", x1: X(wr), y1: 70, x2: X(wr), y2: 90 });
+    add(svg, "rect", { class: "box", x: X(q1), y: 62, width: X(q3) - X(q1), height: 36, rx: 3 });
+    add(svg, "line", { class: "med", x1: X(q2), y1: 62, x2: X(q2), y2: 98 });
+    data.filter(v => v < lf || v > hf).forEach(v => add(svg, "circle", { class: "out", cx: X(v), cy: 80, r: 5 }));
+    for (let t = 30; t <= 90; t += 20) add(svg, "text", { class: "lbl", x: X(t), y: 145 }, t);
+    add(svg, "line", { class: "axis", x1: L, y1: 132, x2: R, y2: 132 });
+
+    const range = data[data.length - 1] - data[0];
+    let html = 'טווח: <span class="ltr">' + range + '</span> &nbsp;·&nbsp; IQR: <span class="ltr"><strong>' + fmt(iqr) + "</strong></span>";
+    html += low < lf ? "<br>הציון " + low + " רחוק מדי מהתיבה, ולכן הוא מוצג כחריג." : "<br>הטווח משתנה כשגוררים. ה־IQR נשאר קבוע.";
+    $("bpTxt").innerHTML = html;
+  }
+  let dragging = false;
+  svg.addEventListener("pointerdown", e => { if (e.target.dataset && e.target.dataset.drag) { dragging = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); } });
+  svg.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * 320 / r.width;
+    low = Math.max(30, Math.min(64, Math.round(30 + (px - L) * 70 / (R - L))));
+    draw();
+  });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  svg.addEventListener("pointercancel", () => { dragging = false; });
+  svg.style.touchAction = "none";
+  draw();
+})();
+</script>
+
+<script>
+  // המשולש מחזיר לרשימת הנושאים של הסטטיסטיקה.
+  window.waytoseeParentOverride = "statistika/statistika.html";
+</script>
+<script src="../waytosee.js"></script>
+</body>
+</html>
