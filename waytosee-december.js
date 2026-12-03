@@ -45,7 +45,7 @@
     ".wts-dec-lights .wire{stroke:#8b6b4a;stroke-width:1;fill:none;opacity:.45}",
     ".wts-dec-lights .bulb{opacity:.55;animation:wtsDecTwinkle 5s ease-in-out infinite}",
     "@keyframes wtsDecTwinkle{0%,100%{opacity:.35}50%{opacity:.8}}",
-    ".wts-dec-corner{position:absolute;top:18px;right:22px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:.8}",
+    ".wts-dec-corner{position:absolute;top:18px;right:76px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:.8}",
     ".wts-dec-corner.left{right:auto;left:76px}",
     "@media (max-width:700px){.wts-dec-corner.left{left:48px;right:auto;flex-direction:column;align-items:flex-end;gap:2px}.wts-dec-corner.left .wts-dec-notes{align-items:flex-end}}",
     ".wts-dec-corner .row{display:flex;align-items:flex-end;gap:10px}",
@@ -59,7 +59,7 @@
     // בטלפון: הכול נכנס לפס דק אחד מעל הכותרת, והעמוד יורד קצת כדי לפנות לו מקום
     "@media (max-width:700px){" +
       ".wts-dec-spacer{display:block;height:50px}" +
-      ".wts-dec-corner{top:12px;right:10px;flex-direction:column;align-items:flex-start;gap:2px}" +
+      ".wts-dec-corner{top:12px;right:48px;flex-direction:column;align-items:flex-start;gap:2px}" +
       ".wts-dec-corner svg{height:22px;width:auto}" +
       ".wts-dec-notes{align-items:flex-start}" +
       ".wts-dec-note{font-size:10px}" +
