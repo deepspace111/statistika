@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FTM28BMBXC"></script>
+<script src="../waytosee-analytics.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>תחנת חשיבה: הנוסחה של השונות של משתנה מקרי | WayToSee</title>
+<meta name="description" content="הנוסחה של השונות של משתנה מקרי, סימן אחרי סימן: כל ערך אפשרי, התוחלת, המרחק ממנה, הריבוע, המשקל של ההסתברות והסכום. על דוגמת הקופסה עם 12 הפתקים.">
+
+<link rel="stylesheet" href="../waytosee.css">
+
+<style>
+/* תחנת חשיבה: בהירה או כהה לפי מפתח הפה, כמו בשאר האתר. הנוסחה נשארת למעלה,
+   ובזמן הגלילה נדלק בה החלק שמוסבר כרגע. */
+
+@font-face {
+  font-family: "WTS Math";
+  src: url("math-font.woff") format("woff");
+}
+math { font-family: "WTS Math", "Latin Modern Math", "Cambria Math", "STIX Two Math", math; }
+
+body { min-height: 100svh; margin: 0; }
+:root { --bar-bg: #e6ebf1; --hl: #c2410c; }
+body.learning-mode { --bar-bg: #0b1220; --hl: var(--accent-2); }
+/* --hl = צבע ההדגשה: כתום־לבנה במצב בהיר, ירוק במצב כהה */
+
+.room {
+  position: relative;
+  z-index: 5;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 22px 90px;
+}
+
+.room-head {
+  text-align: center;
+  padding: 70px 0 10px;
+}
+.room-head .kicker {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+}
+.room-head h1 {
+  font-size: 30px;
+  font-weight: 300;
+  margin: 8px 0 0;
+}
+
+/* הנוסחה הקבועה למעלה */
+.formula-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  /* הרקע של הנוסחה מתפרס לכל רוחב המסך, בלי "קופסה" באמצע */
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  /* padding-block ולא padding: קיצור padding היה מאפס את padding-inline שמעליו ומזיז את הנוסחה הצידה */
+  padding-block: 14px 12px;
+  text-align: center;
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.formula-bar::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 10px;
+  background: linear-gradient(to bottom, var(--bar-bg), transparent);
+  pointer-events: none;
+}
+/* הקו הראשון מתחת לנוסחה נשאר קבוע איתה, באותו רוחב כמו קווי הכרטיסים. --line-l/--line-r נקבעים ב-JS */
+.formula-bar::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--line-l, 0);
+  right: var(--line-r, 0);
+  border-top: 1px solid var(--panel-border);
+  pointer-events: none;
+}
+.formula-bar math { font-size: 30px; }
+.formula-bar mfrac > * { math-style: normal; }
+.formula-bar, .formula-bar .part { transition: color 0.4s ease; }
+.formula-bar.has-active,
+.formula-bar.has-active .part { color: color-mix(in srgb, var(--text) 35%, transparent); }
+.formula-bar.has-active .part.on,
+.formula-bar.has-active .part.on[data-k="diff"] .part { color: var(--hl); }
+
+.lead {
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.7;
+  opacity: 0.8;
+  margin: 18px 0 30px;
+}
+
+/* כרטיס לכל סימן */
+.sym {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 18px;
+  align-items: start;
+  padding: 26px 0;
+  border-top: 1px solid var(--panel-border);
+}
+/* בזמן גלילה רק הנוסחה נשארת קבועה למעלה. הכרטיסים, כולל הכותרת וההסבר, עולים עד הקו שמתחתיה. */
+.sym .glyph {
+  text-align: center;
+  font-size: 34px;
+  line-height: 1.2;
+  padding-top: 4px;
+  transition: color 0.4s ease;
+}
+.sym.on .glyph,
+.sym.on h2 { color: var(--hl); }
+.sym h2 { transition: color 0.4s ease; }
+.sym .step {
+  display: block;
+  font-size: 12px;
+  opacity: 0.45;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.sym h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.sym p {
+  font-size: 17px;
+  line-height: 1.65;
+  margin: 0 0 6px;
+  text-align: justify;
+}
+.sym .without { opacity: 0.7; }
+.sym .ex {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--code-bg);
+  font-size: 15px;
+}
+.sym .ex .num { font-family: 'JetBrains Mono', monospace; color: var(--num); white-space: nowrap; }
+p math, .ex math { font-size: 1.1em; }
+
+.end {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 26px;
+  text-align: center;
+}
+.end p { font-size: 18px; line-height: 1.7; }
+
+
+@media (max-width: 600px) {
+  .room { padding: 0 16px 70px; }
+  .room-head { padding-top: 60px; }
+  .room-head h1 { font-size: 25px; }
+  .formula-bar math { font-size: 24px; }
+  .sym { grid-template-columns: 52px 1fr; gap: 12px; }
+  .sym .glyph { font-size: 28px; }
+  .sym p { font-size: 16px; }
+  .sym .ex { font-size: 13px; }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="rain" id="rain"></div>
+
+<main class="room">
+
+  <header class="room-head">
+    <div class="kicker">תחנת חשיבה</div>
+    <h1>השונות של משתנה מקרי, סימן אחרי סימן</h1>
+  </header>
+
+  <div class="formula-bar" id="formulaBar">
+    <math display="block" dir="ltr">
+      <msup class="part" data-k="res"><mi>σ</mi><mn>2</mn></msup><mo class="part" data-k="res">=</mo>
+      <mo class="part" data-k="sum">∑</mo>
+      <msup><mrow><mo stretchy="false">(</mo><mi class="part" data-k="x">x</mi><mo class="part" data-k="diff">−</mo><mi class="part" data-k="mu">μ</mi><mo stretchy="false">)</mo></mrow><mn class="part" data-k="sq">2</mn></msup>
+      <mo class="part" data-k="p">·</mo><mrow class="part" data-k="p"><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">)</mo></mrow>
+    </math>
+  </div>
+
+  <p class="lead">נלך עם הקופסה מהעמוד: 12 פתקים, 7 של לומדי פסיכולוגיה, שתי הגרלות עם החזרה.<br>X הוא מספר הפתקים של פסיכולוגיה בזוג: <span class="num">0</span>, <span class="num">1</span> או <span class="num">2</span></p>
+
+  <section class="sym" data-k="x">
+    <div class="glyph"><math><mi>x</mi></math><span class="step">1</span></div>
+    <div>
+      <h2>כל ערך אפשרי</h2>
+      <p>x קטנה היא ערך אחד ש־X יכול לקבל. הנוסחה עוברת על כל הערכים, אחד אחרי השני.</p>
+      <p class="without">בלעדיו אין על מה למדוד פיזור.</p>
+      <div class="ex"><span class="num">0</span> &nbsp;·&nbsp; <span class="num">1</span> &nbsp;·&nbsp; <span class="num">2</span></div>
+    </div>
+  </section>
+
+  <section class="sym" data-k="mu">
+    <div class="glyph"><math><mi>μ</mi></math><span class="step">2</span></div>
+    <div>
+      <h2>התוחלת</h2>
+      <p>המרכז של ההתפלגות. ממנו מודדים כמה כל ערך רחוק.</p>
+      <p class="without">בלעדיה אין נקודה שאפשר למדוד ממנה מרחק.</p>
+      <div class="ex"><span class="num">μ = 7 ÷ 6 ≈ 1.17</span></div>
+    </div>
+  </section>
+
+  <section class="sym" data-k="diff">
+    <div class="glyph"><math dir="ltr"><mi>x</mi><mo>−</mo><mi>μ</mi></math><span class="step">3</span></div>
+    <div>
+      <h2>כמה רחוק הערך</h2>
+      <p>הערך פחות התוחלת. ערך שקטן מהתוחלת נותן מרחק שלילי.</p>
+      <p class="without">בלעדיו לא היינו יודעים מי קרוב למרכז ומי רחוק ממנו.</p>
+      <div class="ex"><span class="num">0 − 7 ÷ 6 = −7 ÷ 6</span><br><span class="num">1 − 7 ÷ 6 = −1 ÷ 6</span><br><span class="num">2 − 7 ÷ 6 = 5 ÷ 6</span></div>
+    </div>
+  </section>
+
+  <section class="sym" data-k="sq">
+    <div class="glyph"><math dir="ltr"><msup><mrow><mo stretchy="false">(</mo><mo>…</mo><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math><span class="step">4</span></div>
+    <div>
+      <h2>בריבוע</h2>
+      <p>הריבוע הופך כל מרחק לחיובי, ונותן משקל גדול יותר למרחק גדול.</p>
+      <p class="without">בלעדיו המרחקים השליליים והחיוביים היו מקזזים זה את זה, והסכום המשוקלל שלהם תמיד יוצא 0.</p>
+      <div class="ex"><span class="num">49 ÷ 36</span> &nbsp;·&nbsp; <span class="num">1 ÷ 36</span> &nbsp;·&nbsp; <span class="num">25 ÷ 36</span></div>
+    </div>
+  </section>
+
+  <section class="sym" data-k="p">
+    <div class="glyph"><math dir="ltr"><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">)</mo></math><span class="step">5</span></div>
+    <div>
+      <h2>כפול ההסתברות</h2>
+      <p>כל ריבוע של מרחק מוכפל בהסתברות של הערך. זה המשקל שלו.</p>
+      <p class="without">בלעדיה ערך נדיר היה משפיע כמו ערך שיוצא הרבה.</p>
+      <div class="ex"><span class="num">49 ÷ 36 × 25 ÷ 144</span><br><span class="num">1 ÷ 36 × 70 ÷ 144</span><br><span class="num">25 ÷ 36 × 49 ÷ 144</span></div>
+    </div>
+  </section>
+
+  <section class="sym" data-k="sum">
+    <div class="glyph"><math displaystyle="true"><mo>∑</mo></math><span class="step">6</span></div>
+    <div>
+      <h2>חבר את כל הערכים</h2>
+      <p>מחברים את המכפלות של כל הערכים. סכום ההסתברויות הוא 1, ולכן הסכום כבר ממוצע משוקלל, ואין צורך לחלק.</p>
+      <p class="without">בלעדיה היינו נשארים עם ערך אחד.</p>
+      <div class="ex"><span class="num">(1225 + 70 + 1225) ÷ 5184 = 2520 ÷ 5184</span></div>
+    </div>
+  </section>
+
+  <section class="sym" data-k="res">
+    <div class="glyph"><math><msup><mi>σ</mi><mn>2</mn></msup></math><span class="step">7</span></div>
+    <div>
+      <h2>השונות</h2>
+      <p>σ² היא השונות של X. כל מה שמימין לסימן השוויון הוא הדרך להגיע אליה.</p>
+      <p class="without">כדי לחזור ליחידות של פתקים, מוציאים שורש ומקבלים סטיית תקן.</p>
+      <div class="ex"><span class="num">σ² = 35 ÷ 72 ≈ 0.486</span> &nbsp;·&nbsp; <span class="num">σ ≈ 0.697</span></div>
+    </div>
+  </section>
+
+  <div class="end">
+    <p>הנוסחה שואלת על כל ערך שתי שאלות:<br>כמה הוא רחוק מהמרכז, וכמה הוא שכיח. ואז מחברת את התשובות.</p>
+  </div>
+
+  <div id="endSpacer" aria-hidden="true"></div>
+
+</main>
+
+<script>
+  // החלק שמוסבר כרגע נדלק בנוסחה שלמעלה
+  const bar = document.getElementById("formulaBar");
+  const parts = bar.querySelectorAll(".part");
+  const cards = document.querySelectorAll(".sym");
+  function light(key) {
+    bar.classList.toggle("has-active", !!key);
+    // "כמה רחוק הערך" מדליק את כל x − μ
+    parts.forEach(p => p.classList.toggle("on", p.dataset.k === key || (key === "diff" && (p.dataset.k === "x" || p.dataset.k === "mu"))));
+    cards.forEach(c => c.classList.toggle("on", c.dataset.k === key));
+  }
+  // "קו קריאה" קבוע, ממש מתחת לנוסחה שלמעלה: כרטיס נדלק כשהראש שלו
+  // מגיע לקו הזה, כלומר כשהוא עולה לחלק העליון של המסך.
+  // בסוף העמוד יש מרווח בדיוק בגודל הנדרש, כדי שגם הכרטיס האחרון יוכל לעלות עד הקו.
+  const spacer = document.getElementById("endSpacer");
+  const LINE_GAP = 40;
+  // במסך רחב האתר מוגדל (zoom), ומדידות המסך מגיעות כבר מוגדלות
+  function zoomFactor() {
+    return parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  }
+  function setBarHeight() {
+    document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+    // הקו הקבוע מתחת לנוסחה מתיישר בדיוק עם הקווים של הכרטיסים
+    const z = zoomFactor();
+    const b = bar.getBoundingClientRect();
+    const c = cards[0].getBoundingClientRect();
+    bar.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
+    bar.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
+  }
+  function fitSpacer() {
+    setBarHeight();
+    spacer.style.height = "0px";
+    const z = zoomFactor();
+    const last = cards[cards.length - 1];
+    const line = bar.getBoundingClientRect().height + LINE_GAP * z;
+    const below = document.documentElement.scrollHeight - (last.getBoundingClientRect().top + window.scrollY);
+    spacer.style.height = Math.max(0, (window.innerHeight - line - below + 2) / z) + "px";
+  }
+  function update() {
+    const line = bar.getBoundingClientRect().bottom + LINE_GAP * zoomFactor();
+    let active = null;
+    cards.forEach(c => { if (c.getBoundingClientRect().top <= line) active = c; });
+    light(window.scrollY < 40 || !active ? null : active.dataset.k);
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", () => { fitSpacer(); update(); });
+  window.addEventListener("load", () => { fitSpacer(); update(); });
+  fitSpacer();
+  update();
+
+  // סימן רחב מהעמודה שלו מוקטן בדיוק כמה שצריך, כדי שלא יעלה על הכותרת וההסבר
+  function fitGlyphs() {
+    document.querySelectorAll(".sym .glyph").forEach(g => {
+      const m = g.querySelector("math");
+      if (!m) return;
+      m.style.fontSize = "";
+      const room = g.getBoundingClientRect().width;
+      const w = m.getBoundingClientRect().width;
+      if (w > room) m.style.fontSize = (room / w * 0.96) + "em";
+    });
+  }
+  window.addEventListener("resize", fitGlyphs);
+  window.addEventListener("load", fitGlyphs);
+  if (document.fonts) document.fonts.ready.then(fitGlyphs);
+  fitGlyphs();
+</script>
+
+
+<script>
+  // המשולש מחזיר לעמוד התוחלת והשונות.
+  window.waytoseeParentOverride = "statistika/statistika-expectation.html";
+</script>
+<script src="../waytosee.js"></script>
+
+</body>
+</html>

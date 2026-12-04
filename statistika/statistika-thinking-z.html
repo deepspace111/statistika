@@ -75,6 +75,16 @@ body.learning-mode { --bar-bg: #0b1220; --hl: var(--accent-2); }
   background: linear-gradient(to bottom, var(--bar-bg), transparent);
   pointer-events: none;
 }
+/* הקו הראשון מתחת לנוסחה נשאר קבוע איתה, באותו רוחב כמו קווי הכרטיסים. --line-l/--line-r נקבעים ב-JS */
+.formula-bar::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--line-l, 0);
+  right: var(--line-r, 0);
+  border-top: 1px solid var(--panel-border);
+  pointer-events: none;
+}
 .formula-bar math { font-size: 30px; }
 .formula-bar mfrac > * { math-style: normal; }
 .formula-bar, .formula-bar .part { transition: color 0.4s ease; }
@@ -100,22 +110,7 @@ body.learning-mode { --bar-bg: #0b1220; --hl: var(--accent-2); }
   padding: 26px 0;
   border-top: 1px solid var(--panel-border);
 }
-/* בזמן גלילה, הסימן והכותרת של הכרטיס הפעיל נצמדים מתחת לנוסחה
-   (במקום להיבלע מתחתיה) עד שהכרטיס הבא מגיע. --bar-h נקבע ב-JS לפי גובה הנוסחה. */
-.sym.on .glyph,
-.sym.on h2 {
-  position: sticky;
-  z-index: 4;
-}
-.sym.on .glyph { top: calc(var(--bar-h, 120px) + 14px); }
-.sym.on h2 {
-  top: var(--bar-h, 120px);
-  background: var(--bar-bg);
-  padding-top: 14px;
-  margin-top: -14px;
-  padding-bottom: 10px;
-  margin-bottom: -4px;
-}
+/* בזמן גלילה רק הנוסחה נשארת קבועה למעלה. הכרטיסים, כולל הכותרת וההסבר, עולים עד הקו שמתחתיה. */
 .sym .glyph {
   text-align: center;
   font-size: 34px;
@@ -299,6 +294,12 @@ p math, .ex math { font-size: 1.1em; }
   }
   function setBarHeight() {
     document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+    // הקו הקבוע מתחת לנוסחה מתיישר בדיוק עם הקווים של הכרטיסים
+    const z = zoomFactor();
+    const b = bar.getBoundingClientRect();
+    const c = cards[0].getBoundingClientRect();
+    bar.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
+    bar.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
   }
   function fitSpacer() {
     setBarHeight();
@@ -320,6 +321,22 @@ p math, .ex math { font-size: 1.1em; }
   window.addEventListener("load", () => { fitSpacer(); update(); });
   fitSpacer();
   update();
+
+  // סימן רחב מהעמודה שלו מוקטן בדיוק כמה שצריך, כדי שלא יעלה על הכותרת וההסבר
+  function fitGlyphs() {
+    document.querySelectorAll(".sym .glyph").forEach(g => {
+      const m = g.querySelector("math");
+      if (!m) return;
+      m.style.fontSize = "";
+      const room = g.getBoundingClientRect().width;
+      const w = m.getBoundingClientRect().width;
+      if (w > room) m.style.fontSize = (room / w * 0.96) + "em";
+    });
+  }
+  window.addEventListener("resize", fitGlyphs);
+  window.addEventListener("load", fitGlyphs);
+  if (document.fonts) document.fonts.ready.then(fitGlyphs);
+  fitGlyphs();
 </script>
 
 <script>

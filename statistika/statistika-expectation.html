@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FTM28BMBXC"></script>
+<script src="../waytosee-analytics.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>תוחלת ושונות: מה צפוי בממוצע, וכמה זה משתנה? | WayToSee</title>
+<meta name="description" content="תוחלת ושונות של משתנה מקרי מתוך צורך: אותה קופסה עם 12 פתקים ושתי הגרלות עם החזרה. התוחלת כממוצע משוקלל, השונות כממוצע משוקלל של ריבועי המרחקים, מה קורה כשמשנים את המשתנה, וארגז חול שמשווה ממוצע ושונות מצטברים לתוחלת ולשונות.">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Bubbles&family=Rubik+Doodle+Shadow&display=swap">
+<link rel="stylesheet" href="../waytosee.css">
+
+<style>
+/* שלד העמוד נמצא ב-waytosee.css תחת body.stat-page. כאן רק הייחודי לעמוד הזה. */
+
+@font-face {
+  font-family: "WTS Math";
+  src: url("math-font.woff") format("woff");
+}
+math { font-family: "WTS Math", "Latin Modern Math", "Cambria Math", "STIX Two Math", math; }
+p math, td math, li math { font-size: 1.1em; }
+.calc math { font-size: 1.05em; color: var(--text); }
+.formula-math { margin: 14px 0 4px; font-size: 21px; text-align: center; }
+.formula-math mfrac > * { math-style: normal; }
+
+.key { font-weight: bold; }
+
+/* ===== צבעי השייכות, כמו בעמוד המשתנה המקרי ===== */
+:root { --setA: #8a9a5b; --setB: #b8963e; }
+body.learning-mode { --setA: #7cc0ff; --setB: #2b4f86; }
+
+/* ===== טבלאות ===== */
+.rv-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15.5px; text-align: center; }
+.rv-table th, .rv-table td { padding: 6px 4px; border-bottom: 1px solid var(--panel-border); }
+.rv-table th { font-weight: 600; opacity: 0.85; }
+.rv-table td.x, .rv-table td.cnt { font-family: 'JetBrains Mono', monospace; color: var(--num); }
+.rv-table td.x { font-weight: 700; }
+.cnt { font-family: 'JetBrains Mono', monospace; color: var(--num); }
+
+/* ===== שתי הגרלות להשוואה ===== */
+.twin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.twin .box { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; padding: 8px 10px; text-align: center; font-size: 14.5px; line-height: 1.6; }
+.twin .box b { display: block; font-size: 15px; margin-bottom: 2px; }
+.axis { position: relative; height: 26px; margin: 6px 8px 2px; border-bottom: 1px solid var(--panel-border); direction: ltr; }
+.axis .m { position: absolute; bottom: -1px; width: 2px; height: 22px; background: var(--accent); transform: translateX(-50%); }
+.axis .p { position: absolute; bottom: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--setA); transform: translateX(-50%); }
+.axis-l { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 12px; opacity: 0.6; margin: 0 4px; direction: ltr; }
+
+/* ===== "לא להיבהל מהנוסחה": קישור לתחנת החשיבה, כמו בשאר העמודים ===== */
+body.stat-page .container p.calm-link { text-align: center; margin: 8px 0 34px; }
+.calm-link a {
+  display: inline-block;
+  font-family: 'Rubik Doodle Shadow', 'Heebo', sans-serif;
+  font-size: 24px;
+  font-size: min(24px, 7cqi);
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.25s ease;
+}
+body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-serif; }
+.calm-link a:hover { transform: scale(1.06) rotate(-2deg); }
+.calm-link .calm-main { display: block; }
+
+/* ===== ארגז החול ===== */
+.btns { display: flex; gap: 8px; justify-content: center; margin: 8px 0; flex-wrap: wrap; align-items: center; }
+.btns button {
+  font: inherit; font-size: 14px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: 999px; padding: 3px 14px; cursor: pointer;
+}
+.btns button:hover { border-color: var(--accent); }
+.out { text-align: center; font-size: 15px; min-height: 1.6em; line-height: 1.7; }
+.chart { width: 100%; height: auto; display: block; margin: 6px 0 2px; direction: ltr; }
+.chart .grid { stroke: var(--panel-border); stroke-width: 1; }
+.chart .theo { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+.chart .run { stroke: var(--setA); stroke-width: 2; fill: none; }
+.chart text { fill: var(--text); opacity: 0.6; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+.legend2 { display: flex; justify-content: center; gap: 16px; font-size: 13.5px; opacity: 0.85; flex-wrap: wrap; }
+.legend2 b { display: inline-block; width: 16px; height: 0; margin-inline-end: 5px; vertical-align: middle; }
+.legend2 .lt { border-top: 1.5px dashed var(--accent); }
+.legend2 .lo { border-top: 2px solid var(--setA); }
+
+/* ביטוי חשבוני לא נשבר בין שורות */
+.ltr, span[dir="ltr"] { white-space: nowrap; }
+</style>
+</head>
+
+<body class="stat-page">
+
+<div class="rain" id="rain"></div>
+
+<h1 class="page-title">תוחלת ושונות</h1>
+<p class="page-subtitle">מה צפוי בממוצע, וכמה זה משתנה?</p>
+
+<div class="container">
+
+<div class="col">
+
+  <div class="section">
+    <h2>הצורך</h2>
+    <p>הוא לדעת כמה פתקים של פסיכולוגיה נקבל בממוצע בזוג הגרלות, ועד כמה התוצאות משתנות מזוג לזוג.</p>
+    <p>חוזרים לאותה קופסה: 12 פתקים, 7 של לומדי פסיכולוגיה ו־5 של מי שלא. מגרילים, מחזירים ומערבבים, ומגרילים שוב. <span class="ltr" dir="ltr"><math><mi>X</mi></math></span> הוא מספר הפתקים של פסיכולוגיה בזוג.</p>
+    <table class="rv-table">
+      <tr><th><span class="ltr" dir="ltr"><math><mi>X</mi></math></span></th><th>זוגות מתוך 144</th><th>הסתברות</th></tr>
+      <tr><td class="x">0</td><td class="cnt">25</td><td class="cnt"><span dir="ltr">25 ÷ 144</span></td></tr>
+      <tr><td class="x">1</td><td class="cnt">70</td><td class="cnt"><span dir="ltr">70 ÷ 144</span></td></tr>
+      <tr><td class="x">2</td><td class="cnt">49</td><td class="cnt"><span dir="ltr">49 ÷ 144</span></td></tr>
+    </table>
+    <p>נניח שכל אחד מ־144 הזוגות יוצא פעם אחת בדיוק. מחברים את ה־<span class="ltr" dir="ltr"><math><mi>X</mi></math></span> של כולם:</p>
+    <p style="text-align:center"><span class="cnt" dir="ltr">0 × 25 + 1 × 70 + 2 × 49 = 168</span></p>
+    <p>ומחלקים במספר הזוגות: <span class="cnt" dir="ltr">168 ÷ 144 = 7 ÷ 6 ≈ 1.17</span>.</p>
+    <p>אפשר לחלק כל איבר ב־144 כבר בהתחלה. אז כל ערך של <span class="ltr" dir="ltr"><math><mi>X</mi></math></span> מוכפל בהסתברות שלו, והתוצאות מתחברות. זה החשבון של התוחלת.</p>
+  </div>
+
+  <div class="section">
+    <h2>תוחלת</h2>
+    <div class="formula-math"><math display="block" dir="ltr"><mi>μ</mi><mo>=</mo><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∑</mo><mi>x</mi><mo>·</mo><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">)</mo></math></div>
+    <div class="calc"><math display="block" dir="ltr"><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>·</mo><mfrac><mn>25</mn><mn>144</mn></mfrac><mo>+</mo><mn>1</mn><mo>·</mo><mfrac><mn>70</mn><mn>144</mn></mfrac><mo>+</mo><mn>2</mn><mo>·</mo><mfrac><mn>49</mn><mn>144</mn></mfrac><mo>=</mo><mstyle mathvariant="bold"><mfrac><mn>7</mn><mn>6</mn></mfrac></mstyle></math></div>
+    <p>זה ממוצע משוקלל, כמו בעמוד <a href="statistika-weighted.html">הממוצע המשוקלל</a>. הערכים הם 0, 1 ו־2, והמשקלים הם ההסתברויות. סכום המשקלים הוא 1, ולכן אין צורך לחלק בסוף.</p>
+    <p>אין זוג שבו עולים 1.17 פתקים. התוחלת לא חייבת להיות ערך ש־<span class="ltr" dir="ltr"><math><mi>X</mi></math></span> מקבל. היא המרכז של ההתפלגות, כמו ממוצע של כיתה שאף תלמיד בה לא קיבל בדיוק אותו.</p>
+  </div>
+
+  <div class="section">
+    <h2>למה צריך עוד מספר?</h2>
+    <p>התוחלת לבדה לא מספרת הכול. שתי הגרלות אחרות:</p>
+    <div class="twin">
+      <div class="box">
+        <b>הגרלה א׳</b>
+        תמיד יוצא 1
+        <div class="axis"><span class="m" style="left:50%"></span><span class="p" style="left:50%"></span></div>
+        <div class="axis-l"><span>0</span><span>1</span><span>2</span></div>
+        תוחלת <span class="cnt">1</span>
+      </div>
+      <div class="box">
+        <b>הגרלה ב׳</b>
+        0 או 2, חצי חצי
+        <div class="axis"><span class="m" style="left:50%"></span><span class="p" style="left:0%"></span><span class="p" style="left:100%"></span></div>
+        <div class="axis-l"><span>0</span><span>1</span><span>2</span></div>
+        תוחלת <span class="cnt">1</span>
+      </div>
+    </div>
+    <p>בשתיהן התוחלת 1. בהגרלה א׳ כל תוצאה נמצאת בדיוק על התוחלת. בהגרלה ב׳ כל תוצאה רחוקה ממנה ב־1. צריך מספר נוסף, שמודד כמה התוצאות מתרחקות מהתוחלת.</p>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>שונות</h2>
+    <p>זה אותו רעיון כמו בעמוד <a href="statistika-dispersion.html">מדדי הפיזור</a>: מרחק מהמרכז, בריבוע, וממוצע. ההבדל הוא שכאן הממוצע משוקלל לפי ההסתברויות.</p>
+    <div class="formula-math"><math display="block" dir="ltr"><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>V</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>·</mo><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">)</mo></math></div>
+    <p class="calm-link"><a href="statistika-thinking-expectation.html"><span class="calm-main">לא להיבהל מהנוסחה 😉</span></a></p>
+    <p>בהגרלה א׳ השונות היא 0. בהגרלה ב׳: <span class="cnt" dir="ltr">1² × ½ + 1² × ½ = 1</span>.</p>
+    <p>ובקופסה שלנו, עם <span class="ltr" dir="ltr"><math><mi>μ</mi><mo>=</mo><mfrac><mn>7</mn><mn>6</mn></mfrac></math></span>:</p>
+    <table class="rv-table">
+      <tr><th><span class="ltr" dir="ltr"><math><mi>x</mi></math></span></th><th><span class="ltr" dir="ltr"><math><mi>x</mi><mo>−</mo><mi>μ</mi></math></span></th><th>בריבוע</th><th>הסתברות</th></tr>
+      <tr><td class="x">0</td><td class="cnt"><span dir="ltr">−7 ÷ 6</span></td><td class="cnt"><span dir="ltr">49 ÷ 36</span></td><td class="cnt"><span dir="ltr">25 ÷ 144</span></td></tr>
+      <tr><td class="x">1</td><td class="cnt"><span dir="ltr">−1 ÷ 6</span></td><td class="cnt"><span dir="ltr">1 ÷ 36</span></td><td class="cnt"><span dir="ltr">70 ÷ 144</span></td></tr>
+      <tr><td class="x">2</td><td class="cnt"><span dir="ltr">5 ÷ 6</span></td><td class="cnt"><span dir="ltr">25 ÷ 36</span></td><td class="cnt"><span dir="ltr">49 ÷ 144</span></td></tr>
+    </table>
+    <div class="calc"><math display="block" dir="ltr"><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>49</mn><mo>·</mo><mn>25</mn><mo>+</mo><mn>1</mn><mo>·</mo><mn>70</mn><mo>+</mo><mn>25</mn><mo>·</mo><mn>49</mn></mrow><mrow><mn>36</mn><mo>·</mo><mn>144</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2520</mn><mn>5184</mn></mfrac><mo>=</mo><mstyle mathvariant="bold"><mfrac><mn>35</mn><mn>72</mn></mfrac></mstyle></math></div>
+    <p>בערך <span class="cnt" dir="ltr">0.486</span>. השונות נמדדת ביחידות בריבוע, ולכן מוציאים שורש ומקבלים את <strong>סטיית התקן</strong>: <span class="cnt" dir="ltr">σ = √(35 ÷ 72) ≈ 0.697</span> פתקים.</p>
+  </div>
+
+  <div class="section">
+    <h2>דרך נוספת לחשב</h2>
+    <p>מעלים בריבוע כל ערך אפשרי של <span class="ltr" dir="ltr"><math><mi>X</mi></math></span>, ומחשבים את הממוצע המשוקלל של הריבועים:</p>
+    <div class="calc"><math display="block" dir="ltr"><mi>E</mi><mo stretchy="false">(</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>=</mo><msup><mn>0</mn><mn>2</mn></msup><mo>·</mo><mfrac><mn>25</mn><mn>144</mn></mfrac><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>·</mo><mfrac><mn>70</mn><mn>144</mn></mfrac><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup><mo>·</mo><mfrac><mn>49</mn><mn>144</mn></mfrac><mo>=</mo><mfrac><mn>266</mn><mn>144</mn></mfrac></math></div>
+    <p>ומחסירים את התוחלת בריבוע:</p>
+    <div class="calc"><math display="block" dir="ltr"><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>E</mi><mo stretchy="false">(</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>−</mo><msup><mrow><mo stretchy="false">[</mo><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mn>266</mn><mn>144</mn></mfrac><mo>−</mo><mfrac><mn>196</mn><mn>144</mn></mfrac><mo>=</mo><mfrac><mn>70</mn><mn>144</mn></mfrac><mo>=</mo><mfrac><mn>35</mn><mn>72</mn></mfrac></math></div>
+    <p>אותה שונות. הדרך הזאת חוסכת את חישוב המרחקים, והיא נוחה במיוחד כשהתוחלת אינה מספר שלם.</p>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section">
+    <h2>משתנה אחר, אותה הגרלה</h2>
+    <p><span class="ltr" dir="ltr"><math><mi>Y</mi><mo>=</mo><mn>2</mn><mo>−</mo><mi>X</mi></math></span> הוא מספר הפתקים שאינם של פסיכולוגיה. הערכים מתהפכים: 0 הופך ל־2, ו־2 הופך ל־0.</p>
+    <p>התוחלת מתהפכת איתם: <span class="cnt" dir="ltr">E(Y) = 2 − 7 ÷ 6 = 5 ÷ 6</span>. כל מרחק מהתוחלת רק מחליף סימן, והריבוע שלו לא משתנה. לכן <span class="cnt" dir="ltr">V(Y) = 35 ÷ 72</span>, כמו של <span class="ltr" dir="ltr"><math><mi>X</mi></math></span>.</p>
+    <p><span class="ltr" dir="ltr"><math><mi>Z</mi><mo>=</mo><mn>2</mn><mi>X</mi></math></span>: כל ערך מוכפל ב־2, והערכים הם 0, 2 ו־4. גם התוחלת מוכפלת: <span class="cnt" dir="ltr">E(Z) = 2 × 7 ÷ 6 = 7 ÷ 3</span>.</p>
+    <p>כל מרחק מהתוחלת מוכפל ב־2, ולכן כל ריבוע של מרחק מוכפל ב־4. גם השונות: <span class="cnt" dir="ltr">V(Z) = 4 × 35 ÷ 72 = 35 ÷ 18 ≈ 1.94</span>.</p>
+    <p>מכאן שני כללים, לכל <span class="ltr" dir="ltr"><math><mi>a</mi></math></span> ו־<span class="ltr" dir="ltr"><math><mi>b</mi></math></span>:</p>
+    <div class="calc"><math display="block" dir="ltr"><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>·</mo><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi></math></div>
+    <div class="calc"><math display="block" dir="ltr"><mi>V</mi><mo stretchy="false">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>·</mo><mi>V</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></math></div>
+    <p>הוספה של <span class="ltr" dir="ltr"><math><mi>b</mi></math></span> מזיזה את כל הערכים יחד, ולא משנה אף מרחק. לכן היא לא מופיעה בשונות.</p>
+  </div>
+
+  <div class="section">
+    <h2>ארגז החול</h2>
+    <p>מגרילים זוגות פתקים, עם החזרה וערבוב לפני כל הגרלה. אחרי כל זוג מחשבים את הממוצע ואת השונות של כל התוצאות שנצברו.</p>
+    <div class="btns">
+      <button type="button" data-n="1">זוג אחד</button>
+      <button type="button" data-n="10">10 זוגות</button>
+      <button type="button" data-n="100">100 זוגות</button>
+    </div>
+    <svg class="chart" id="simChart" viewBox="0 0 320 150" aria-label="הממוצע המצטבר לעומת התוחלת"></svg>
+    <div class="legend2"><span><b class="lt"></b>תוחלת <span dir="ltr">7 ÷ 6</span></span><span><b class="lo"></b>ממוצע מצטבר</span></div>
+    <div class="out" id="simOut"></div>
+    <div class="btns"><button type="button" id="simReset">מתחילים מחדש</button></div>
+  </div>
+
+  <div class="section">
+    <h2>מה רואים בארגז</h2>
+    <p>התוחלת והשונות נקבעות מהקופסה, ולא משתנות. הממוצע והשונות בארגז מחושבים מהזוגות שכבר יצאו, ומשתנים אחרי כל זוג.</p>
+    <p>כשמספר הזוגות גדל, הממוצע המצטבר נוטה להתייצב בקרבת התוחלת. הוא לא בהכרח מתקרב אליה בכל הגרלה: לפעמים זוג נוסף דווקא מרחיק אותו.</p>
+    <p>השונות בארגז מתארת את התוצאות שנצברו, ולכן היא מחושבת בחלוקה במספר הזוגות <span class="ltr" dir="ltr"><math><mi>n</mi></math></span>.</p>
+    <p class="key">התוחלת אומרת סביב איזה מספר התוצאות נוטות להתרכז, והשונות אומרת כמה הן מתרחקות ממנו.</p>
+    <p>ועוד שאלה לדרך: <span class="cnt" dir="ltr">7 ÷ 6 = 2 × 7 ÷ 12</span>. למה קיבלנו דווקא פעמיים <span class="cnt" dir="ltr">7 ÷ 12</span>?</p>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const num = s => '<span class="cnt" dir="ltr">' + s + "</span>";
+  const MU = 7 / 6, VAR = 35 / 72;
+  const fx = x => x.toFixed(3);
+
+  // ===== ארגז החול =====
+  let n = 0, sum = 0, sumSq = 0;
+  let hist = []; // הממוצע המצטבר אחרי כל זוג
+  const W = 320, H = 150, L = 30, R = 8, T = 8, B = 22; // שוליים בתוך התרשים
+  const yOf = v => T + (H - T - B) * (1 - v / 2); // ציר Y מ־0 עד 2
+  function drawOne() {
+    // שתי הגרלות עם החזרה: בכל אחת 7 מתוך 12 פתקים של לומדי פסיכולוגיה
+    let x = 0;
+    for (let k = 0; k < 2; k++) if (Math.floor(Math.random() * 12) < 7) x++;
+    n++; sum += x; sumSq += x * x;
+    hist.push(sum / n);
+  }
+  function chart() {
+    let s = "";
+    [0, 1, 2].forEach(v => {
+      s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + yOf(v) + '" y2="' + yOf(v) + '"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (yOf(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    });
+    s += '<line class="theo" x1="' + L + '" x2="' + (W - R) + '" y1="' + yOf(MU) + '" y2="' + yOf(MU) + '"/>';
+    if (hist.length) {
+      const k = hist.length;
+      const xOf = i => k === 1 ? L : L + (W - R - L) * i / (k - 1);
+      s += '<polyline class="run" points="' + hist.map((v, i) => xOf(i).toFixed(1) + "," + yOf(v).toFixed(1)).join(" ") + '"/>';
+      s += '<text x="' + L + '" y="' + (H - 6) + '" text-anchor="start">1</text>';
+      s += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + k + "</text>";
+    }
+    $("simChart").innerHTML = s;
+  }
+  function render() {
+    chart();
+    if (!n) { $("simOut").innerHTML = "עוד לא הגרלנו."; return; }
+    const mean = sum / n;
+    const v = Math.max(0, sumSq / n - mean * mean); // חלוקה ב־n: תיאור של התוצאות שנצברו
+    $("simOut").innerHTML = "מספר הזוגות: " + num(n) + "<br>" +
+      "ממוצע: " + num(fx(mean)) + " (תוחלת " + num(fx(MU)) + ")<br>" +
+      "שונות: " + num(fx(v)) + " (שונות תאורטית " + num(fx(VAR)) + ")";
+  }
+  document.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => {
+    for (let i = 0; i < +b.dataset.n; i++) drawOne();
+    render();
+  }));
+  $("simReset").addEventListener("click", () => { n = 0; sum = 0; sumSq = 0; hist = []; render(); });
+  render();
+})();
+</script>
+
+<script>
+  // המשולש מחזיר לרשימת הנושאים של הסטטיסטיקה, כמו בעמוד המשתנה המקרי.
+  window.waytoseeParentOverride = "statistika/statistika.html";
+</script>
+<script src="../waytosee.js"></script>
+</body>
+</html>

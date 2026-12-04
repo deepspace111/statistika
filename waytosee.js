@@ -148,6 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "statistika/statistika-independence.html": "statistika/statistika-probability-topics.html",
     "statistika/statistika-bayes.html": "statistika/statistika-probability-topics.html",
     "statistika/statistika-random-variable.html": "statistika/statistika-probability-topics.html",
+    "statistika/statistika-expectation.html": "statistika/statistika-probability-topics.html",
     "philosophia/philosophia-introduction.html": "professions.html",
     "psychologia/psychologia-introduction.html": "professions.html",
     "astrophysica/astrophysica-introduction.html": "professions.html",
@@ -240,6 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "statistika/statistika-independence.html",
         "statistika/statistika-bayes.html",
         "statistika/statistika-random-variable.html",
+        "statistika/statistika-expectation.html",
       ],
     },
     { // רשתות: כתובת ← זיהוי הרשת המקומית ← MAC ← ARP ← שער יציאה ← DHCP ← ...
@@ -285,6 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "statistika/statistika-thinking-baserate.html": "statistika/statistika-bayes.html",
     "statistika/statistika-thinking-spearman.html": "statistika/statistika-spearman.html",
     "statistika/statistika-thinking-weighted.html": "statistika/statistika-weighted.html",
+    "statistika/statistika-thinking-expectation.html": "statistika/statistika-expectation.html",
     "ai/ai-self-research-log.html": "ai/ai-self-research.html",
   };
 
