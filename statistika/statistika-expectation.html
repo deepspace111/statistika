@@ -107,6 +107,7 @@ body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-se
     <h2>הצורך</h2>
     <p>הוא לדעת כמה פתקים של פסיכולוגיה נקבל בממוצע בזוג הגרלות, ועד כמה התוצאות משתנות מזוג לזוג.</p>
     <p>חוזרים לאותה קופסה: 12 פתקים, 7 של לומדי פסיכולוגיה ו־5 של מי שלא. מגרילים, מחזירים ומערבבים, ומגרילים שוב. <span class="ltr" dir="ltr"><math><mi>X</mi></math></span> הוא מספר הפתקים של פסיכולוגיה בזוג.</p>
+    <p>יש <span class="cnt" dir="ltr">12 × 12 = 144</span> זוגות סדורים שווי הסתברות: בכל זוג מבחינים בין ההוצאה הראשונה לשנייה.</p>
     <table class="rv-table">
       <tr><th><span class="ltr" dir="ltr"><math><mi>X</mi></math></span></th><th>זוגות מתוך 144</th><th>הסתברות</th></tr>
       <tr><td class="x">0</td><td class="cnt">25</td><td class="cnt"><span dir="ltr">25 ÷ 144</span></td></tr>
@@ -189,7 +190,7 @@ body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-se
     <p>התוחלת מתהפכת איתם: <span class="cnt" dir="ltr">E(Y) = 2 − 7 ÷ 6 = 5 ÷ 6</span>. כל מרחק מהתוחלת רק מחליף סימן, והריבוע שלו לא משתנה. לכן <span class="cnt" dir="ltr">V(Y) = 35 ÷ 72</span>, כמו של <span class="ltr" dir="ltr"><math><mi>X</mi></math></span>.</p>
     <p><span class="ltr" dir="ltr"><math><mi>Z</mi><mo>=</mo><mn>2</mn><mi>X</mi></math></span>: כל ערך מוכפל ב־2, והערכים הם 0, 2 ו־4. גם התוחלת מוכפלת: <span class="cnt" dir="ltr">E(Z) = 2 × 7 ÷ 6 = 7 ÷ 3</span>.</p>
     <p>כל מרחק מהתוחלת מוכפל ב־2, ולכן כל ריבוע של מרחק מוכפל ב־4. גם השונות: <span class="cnt" dir="ltr">V(Z) = 4 × 35 ÷ 72 = 35 ÷ 18 ≈ 1.94</span>.</p>
-    <p>מכאן שני כללים, לכל <span class="ltr" dir="ltr"><math><mi>a</mi></math></span> ו־<span class="ltr" dir="ltr"><math><mi>b</mi></math></span>:</p>
+    <p>מכאן שני כללים, לכל שני קבועים <span class="ltr" dir="ltr"><math><mi>a</mi></math></span> ו־<span class="ltr" dir="ltr"><math><mi>b</mi></math></span>:</p>
     <div class="calc"><math display="block" dir="ltr"><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>·</mo><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi></math></div>
     <div class="calc"><math display="block" dir="ltr"><mi>V</mi><mo stretchy="false">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>·</mo><mi>V</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></math></div>
     <p>הוספה של <span class="ltr" dir="ltr"><math><mi>b</mi></math></span> מזיזה את כל הערכים יחד, ולא משנה אף מרחק. לכן היא לא מופיעה בשונות.</p>
@@ -214,7 +215,7 @@ body.learning-mode .calm-link a { font-family: 'Rubik Bubbles', 'Heebo', sans-se
     <p>התוחלת והשונות נקבעות מהקופסה, ולא משתנות. הממוצע והשונות בארגז מחושבים מהזוגות שכבר יצאו, ומשתנים אחרי כל זוג.</p>
     <p>כשמספר הזוגות גדל, הממוצע המצטבר נוטה להתייצב בקרבת התוחלת. הוא לא בהכרח מתקרב אליה בכל הגרלה: לפעמים זוג נוסף דווקא מרחיק אותו.</p>
     <p>השונות בארגז מתארת את התוצאות שנצברו, ולכן היא מחושבת בחלוקה במספר הזוגות <span class="ltr" dir="ltr"><math><mi>n</mi></math></span>.</p>
-    <p class="key">התוחלת אומרת סביב איזה מספר התוצאות נוטות להתרכז, והשונות אומרת כמה הן מתרחקות ממנו.</p>
+    <p class="key">התוחלת היא הממוצע המשוקלל של הערכים האפשריים לפי ההסתברויות שלהם. השונות היא הממוצע המשוקלל של ריבועי המרחקים מהתוחלת.</p>
     <p>ועוד שאלה לדרך: <span class="cnt" dir="ltr">7 ÷ 6 = 2 × 7 ÷ 12</span>. למה קיבלנו דווקא פעמיים <span class="cnt" dir="ltr">7 ÷ 12</span>?</p>
   </div>
 
