@@ -3,7 +3,7 @@
 // פתוחים תמיד: עמוד הבית, עמוד תחומי הדעת, המרחב, וכל העמודים בתיקיית statistika.
 // כדי לבטל את החסימה: לשנות את WTS_GATE_ON ל-false.
 (function () {
-  var WTS_GATE_ON = true;
+  var WTS_GATE_ON = false;
   if (!WTS_GATE_ON) return;
   var script = document.currentScript;
   if (!script) return;
