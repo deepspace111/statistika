@@ -15,3 +15,21 @@
   document.documentElement.style.visibility = "hidden";
   location.replace(new URL("professions.html", root).href);
 })();
+
+// כיבוי תחומים: העמודים בתיקיות האלה מעבירים מיד לעמוד תחומי הדעת (גם מקישור ישיר).
+// כדי להחזיר תחום: למחוק את שם התיקייה שלו מהרשימה.
+(function () {
+  var closed = ["philosophia/", "psychologia/", "astrophysica/"];
+  var script = document.currentScript;
+  if (!script) return;
+  var root = new URL(".", script.src);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rel = decodeURIComponent(location.pathname.slice(root.pathname.length)).toLowerCase();
+  for (var i = 0; i < closed.length; i++) {
+    if (rel.indexOf(closed[i]) === 0) {
+      document.documentElement.style.visibility = "hidden";
+      location.replace(new URL("professions.html", root).href);
+      return;
+    }
+  }
+})();
