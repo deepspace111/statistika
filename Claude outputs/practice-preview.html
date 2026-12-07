@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+
+  <!-- Google tag (gtag.js) -->
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>תרגול: מדדי מרכז | WayToSee</title>
+<meta name="description" content="תרגול בממוצע, חציון ושכיח: פותרים לבד, בודקים תשובה, ואם צריך פותחים רמז או פתרון מלא שלב אחרי שלב.">
+
+<style>@import url("https://fonts.googleapis.com/css2?family=Yuji+Mai&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Varela+Round&display=swap");
+
+/* === משתני עיצוב משותפים - אותם ערכים שהיו רק ב-Subnet/NAT, מורחבים לכל האתר ===
+   מצב רגיל: פלטת האור. מצב תודעת לימוד: פלטת "טיפת המים" הכהה (body.learning-mode). */
+:root{
+  --panel: rgba(255,255,255,0.55);
+  --panel-border: rgba(82,68,54,0.16);
+  --text: rgba(22,35,61,0.94);
+  --text-dim: rgba(22,35,61,0.62);
+  --accent: #2f6fb3;
+  --accent-2: #1f8f7c;
+  --code-bg: rgba(255,255,255,0.6);
+  /* צבע המספרים: במצב רגיל כמו הטקסט, במצב תודעת לימוד ירוק */
+  --num: var(--text);
+}
+body.learning-mode{
+  --panel: #131f36;
+  --panel-border: #22314f;
+  --text: #e8edf7;
+  --text-dim: #9fb0cc;
+  --accent: #4fb3ff;
+  --accent-2: #7ce0d3;
+  --code-bg: #0d1626;
+  --num: var(--accent-2);
+}
+
+html{
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* צבע רקע מוצק לכל הדף - ממנו ספארי באייפון (iOS 26) צובע את הפסים למעלה ולמטה */
+  background-color:#e4e9f0;
+}
+html:has(body.learning-mode){
+  background-color:#0b1220;
+}
+
+html::-webkit-scrollbar{
+  display: none;
+}
+
+
+.focus-toggle {
+  position: fixed !important;
+  top: 18px !important;
+  right: 26px !important;
+  transform: none  !important;
+
+  z-index: 999999 !important;
+
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+
+  cursor: pointer !important;
+  line-height: 1 !important;
+}
+
+.focus-toggle img {
+  display: none !important;
+}
+
+.focus-toggle {
+  width: 21px !important;
+  height: 16px !important;
+  background-color: rgba(20, 20, 20, 0.55) !important;
+  -webkit-mask-image: url('waytosee-clef.png') !important;
+  mask-image: url('waytosee-clef.png') !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  transition: background-color 0.8s ease, transform 0.3s ease !important;
+}
+
+body.learning-mode .focus-toggle {
+  background-color: rgba(180, 180, 180, 0.55) !important;
+}
+
+/* מפתח הפה: אור עדין שעובר לאורכו, לאט (7.2 שניות לסבב), באותו קצב בשני המצבים.
+   הפס הוא שכבה פנימית (::after) - ה-mask של הכפתור חותך גם אותה,
+   כך שהאור נראה רק על צורת מפתח הפה עצמה.
+   במצב בהיר: פס אור לבן. במצב כהה: פס עדין יותר. */
+.focus-toggle::after{
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -100%;
+  width: 300%;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.38) 50%, transparent 62%);
+  animation: clefShade 7.2s ease-in-out infinite;
+  pointer-events: none;
+}
+body.learning-mode .focus-toggle::after{
+  background: linear-gradient(100deg, transparent 40%, rgba(240, 240, 240, 0.34) 50%, transparent 60%);
+}
+@keyframes clefShade{
+  0%, 100%{ transform: translateX(-34%); }
+  50%{ transform: translateX(34%); }
+}
+@media (prefers-reduced-motion: reduce){
+  .focus-toggle::after{ animation: none; opacity: 0; }
+}
+
+.focus-toggle:hover {
+  transform: scale(1.08) !important;
+}
+body{
+  font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* מצב בהיר: "ערפל בוקר" - אותו כחול של המצב הכהה, בהיר מאוד (היה #e8e8e8) */
+  /* רקע אחיד, בלי זוהר בראש הדף, כדי שהפסים של הדפדפן בטלפון יתמזגו עם האתר */
+  background-color:#e4e9f0;
+  color:var(--text);
+  transition:background-color 1.2s ease, color 1.2s ease;
+}
+body.learning-mode{
+  background-color:#0b1220;
+}
+
+/* רקע "גשם" עדין - משותף לכל עמוד שמכריז <div class="rain" id="rain">.
+   waytosee.js ממלא אותו אוטומטית ב-150 טיפות כשהוא מזהה את האלמנט. */
+.rain{
+  position:fixed;
+  /* 2px מהקצה העליון והתחתון: כדי שספארי באייפון לא יחשוב שזו שכבה של "פס עליון/תחתון"
+     ויצבע את הפסים שלו לפיה (במקום לפי צבע הרקע של הדף) */
+  top:2px;
+  bottom:2px;
+  left:0;
+  right:0;
+  z-index:1;
+  pointer-events:none;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity 1.4s ease;
+}
+
+body.learning-mode .rain{
+  opacity:0.48; /* חוזק מעט (היה 0.34), כדי שהגשם ייראה מעל תמונת הרקע */
+}
+/* מצב כהה 1 (כהה + רעש): הגשם עוד קצת חזק */
+body.learning-mode.lbg-on .rain{ opacity:0.55; }
+/* מצב כהה 2 (כהה בלי רעש): בלי גשם. נעלם בהדרגה */
+body.learning-mode.mode-quiet .rain{ opacity:0; }
+
+.rain .drop{
+  position:absolute;
+  top:-120vh;
+  width:1px;
+  height:78px;
+  background:linear-gradient(
+    to bottom,
+    rgba(110,170,255,0),
+    rgba(110,170,255,0.34),
+    rgba(110,170,255,0)
+  );
+  animation:rain linear infinite;
+}
+
+@keyframes rain{
+  from{ transform:translateY(-20vh); }
+  to{ transform:translateY(150vh); }
+}
+
+
+
+/* כפתור דו – חזרה לדף הבית */
+
+#homeBtn {
+  position: fixed;
+  top: 14px;
+  left: 26px;
+  right: auto;
+
+  display: block;
+  color: rgba(20, 20, 20, 0.68);
+  transition: color 0.8s ease, transform 0.3s ease;
+
+  text-decoration: none;
+
+  z-index: 1000;
+  cursor: pointer;
+}
+
+#homeBtn:hover {
+  transform: scale(1.08);
+}
+
+/* סבב קבוע של שלושת ערכי השקיפות המקוריים (1 / 0.78 / 0.55) בין צלעות
+   משולש הבית, בכיוון השעון: שמאל -> ימין -> תחתית -> חזרה לשמאל.
+   הערכים עצמם לא משתנים, רק "נוסעים" בין הצלעות. */
+.home-seg{
+  animation: homeShade 3.6s ease-in-out infinite;
+}
+
+.home-seg-1{ animation-delay: 0s; }
+.home-seg-2{ animation-delay: -1.2s; }
+.home-seg-3{ animation-delay: -2.4s; }
+
+@keyframes homeShade{
+  0%, 100%{ opacity: 1; }
+  33.333%{ opacity: 0.55; }
+  66.667%{ opacity: 0.78; }
+}
+/* כפתור כללי – כניסה לתחנת חשיבה */
+
+.thinking-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(20, 20, 20, 0.68);
+  text-decoration: none;
+  font-size: 17px;
+  transition: color 0.8s ease, transform 0.3s ease;
+  cursor: pointer;
+}
+
+.thinking-btn:hover {
+  transform: scale(1.06);
+}
+
+body.learning-mode .thinking-btn {
+  color: rgba(240, 240, 240, 0.88);
+}
+
+.thinking-btn svg {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+body.learning-mode #homeBtn {
+  color: rgba(240, 240, 240, 0.88);
+}
+
+/* כפתור מעבר לעמוד "המרחב" */
+
+#spaceBtn {
+  position: fixed;
+  bottom: 16px;
+  right: 26px;
+
+  display: block;
+  color: rgba(20, 20, 20, 0.68);
+  transition: color 0.8s ease, transform 0.3s ease;
+
+  text-decoration: none;
+  z-index: 1000;
+  cursor: pointer;
+}
+
+#spaceBtn svg {
+  display: block;
+  fill: currentColor;
+}
+
+#spaceBtn:hover {
+  transform: scale(1.12);
+}
+
+body.learning-mode #spaceBtn {
+  color: rgba(240, 240, 240, 0.88);
+}
+
+/* הנקודה הבהירה נעה הלוך ושוב בין שלוש הנקודות, בלי הפסקה:
+   ימין -> אמצע -> שמאל -> אמצע -> ימין ...
+   באותו קצב צעד של משולש הבית (1.2 שניות לכל מעבר).
+   ערכי השקיפות המקוריים (1 / 0.65 / 0.35) לא משתנים, רק "נוסעים". */
+.space-dot-1,
+.space-dot-3{
+  animation: spaceShadeEdge 4.8s ease-in-out infinite;
+}
+
+.space-dot-2{
+  animation: spaceShadeMid 4.8s ease-in-out infinite;
+}
+
+.space-dot-1{ animation-delay: 0s; }
+.space-dot-3{ animation-delay: -2.4s; }
+
+@keyframes spaceShadeEdge{
+  0%, 100%{ opacity: 1; }
+  25%, 75%{ opacity: 0.65; }
+  50%{ opacity: 0.35; }
+}
+
+@keyframes spaceShadeMid{
+  0%, 50%, 100%{ opacity: 0.65; }
+  25%, 75%{ opacity: 1; }
+}
+
+
+/* ========================================
+   פריסת עיתון רספונסיבית
+======================================== */
+
+.newspaper-page {
+  position: relative;
+  z-index: 5;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 80px 48px 70px;
+}
+
+.newspaper-page > h1 {
+  margin: 0 0 46px;
+  text-align: center;
+  font-size: 42px;
+  font-weight: 300;
+}
+
+.newspaper-content {
+  column-width: 340px;
+  column-gap: 54px;
+  column-rule: 1px solid rgba(82, 68, 54, 0.22);
+  text-align: justify;
+  line-height: 1.8;
+}
+
+body.learning-mode .newspaper-content {
+  column-rule-color: rgba(255, 255, 255, 0.16);
+}
+
+.newspaper-content .section {
+  margin: 0 0 34px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(82, 68, 54, 0.18);
+}
+
+body.learning-mode .newspaper-content .section {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.newspaper-content .section:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.newspaper-content h2 {
+  break-after: avoid;
+  margin: 28px 0 14px;
+  font-size: 23px;
+}
+
+.newspaper-content p {
+  break-inside: avoid;
+  margin: 10px 0;
+  font-size: 17px;
+}
+
+.newspaper-content .term {
+  font-weight: bold;
+}
+
+/* טאבלט */
+
+@media (min-width: 601px) and (max-width: 1050px) {
+  .newspaper-page {
+    padding-inline: 34px;
+  }
+  .newspaper-content {
+    column-gap: 42px;
+  }
+}
+
+/* טלפון */
+
+@media (max-width: 600px) {
+  .newspaper-page {
+    max-width: 760px;
+    padding: 80px 24px 70px;
+  }
+
+  .newspaper-page > h1 {
+    font-size: 34px;
+  }
+
+  .newspaper-content {
+    column-count: 1;
+    text-align: center;
+  }
+
+  .newspaper-content p {
+    font-size: 18px;
+  }
+}
+/* פריסת טורים בסגנון עיתון - לדפי תוכן/מאמר בלבד */
+.article-columns {
+  column-width: 340px;
+  column-gap: 60px;
+}
+
+.article-columns > h1,
+.article-columns > h2 {
+  column-span: all;
+}
+
+@media (max-width: 700px) {
+  .article-columns {
+    column-width: auto;
+    column-count: 1;
+  }
+}
+
+p {
+  margin: 0 0 0.3em;
+}
+
+.section {
+  margin-bottom: 24px;
+  padding-top: 18px;
+}
+
+/* הבהוב טורקיז במצב כהה: מהיר כמו התחשמלות. כל פעימה קצרה וקבועה
+   (--flash-cycle), ורק מספר הפעימות משתנה (--flash-count: 1, 2 או 3).
+   שני הערכים נקבעים ב-waytosee.js. הבהירות הורדה ב-18%, אחר כך בעוד 10%, ואחר כך העוצמה בעוד 30%: הזוהר נחלש ב-30% והצבע התקרב ב-30% לצבע הטקסט הרגיל (היה #4ff0e0, לפני כן #3ab1a6).
+   waytosee.js מסמן ב-.wts-flash כל רכיב טקסט בתוכן העמוד, חוץ מכותרות,
+   גרפים, ורכיבים שכבר יש להם אנימציה משלהם. חצי פעימה דלוק, חצי כבוי
+   (steps(2, jump-none)), ובחצי הכבוי כל רכיב חוזר לצבע המקורי שלו. */
+.wts-flash {
+  animation: turquoise-flicker var(--flash-cycle, 80ms) steps(2, jump-none) var(--flash-count, 2);
+}
+@keyframes turquoise-flicker {
+  from {
+    color: #71c4bc;
+    text-shadow: 0 0 7px rgba(64, 224, 208, 0.49), 0 0 18px rgba(64, 224, 208, 0.29);
+  }
+}
+/* בטלפון הטקסט קטן, אז הזוהר חזק יותר */
+@media (max-width: 600px), (max-height: 500px) {
+  .wts-flash { animation-name: turquoise-flicker-strong; }
+}
+@keyframes turquoise-flicker-strong {
+  from {
+    color: #71c4bc;
+    text-shadow: 0 0 9px rgba(64, 224, 208, 0.52), 0 0 24px rgba(64, 224, 208, 0.36);
+  }
+}
+/* טלפון - גם במצב מאוזן (מסך נמוך), לא רק עומד */
+@media (max-width: 600px), (max-height: 500px) {
+  #homeBtn {
+    left: 6px;
+  }
+  .focus-toggle {
+    right: 6px !important;
+  }
+  #spaceBtn {
+    right: 6px;
+    bottom: 10px;
+  }
+  /* בטלפון שלוש הנקודות של המרחב עומדות במאונך.
+     הסיבוב ב-90 מעלות, והשוליים השליליים מתאימים את גבולות הכפתור לצורה העומדת,
+     כך שהוא נשאר באותו מקום בפינה. */
+  #spaceBtn svg {
+    transform: rotate(90deg);
+    margin: 8px -8px;
+  }
+}
+
+/* ========================================
+   שלד עמוד תוכן משותף - ARP / DHCP / TCP / Gateway / ICMP ועמודי תוכן עתידיים
+   באותה צורה: page-title + subtitle + container של 3 עמודות + info-box
+   ל"מה פירוש השם". עמוד שצריך לסטות מערך ספציפי (לדוגמה רוחב עמודת
+   term-box, ב-.info-box.term-box .info-row) מגדיר מחדש את אותו selector
+   ב-<style> המקומי שלו - הוא יגבר כי הוא מגיע אחרי קובץ זה ב-<head>.
+
+   כל הכללים כאן מוגבלים ל-body.proto-page (קלאס שמוגדר ב-<body> של כל אחד
+   מחמשת העמודים האלה) - כדי שלא "ידלפו" לעמודים אחרים באתר שמשתמשים
+   באותם שמות מחלקה כלליים כמו .container/.subtitle/.section (לדוגמה
+   intro.html, עמודי הסטטיסטיקה וכו').
+======================================== */
+
+body.proto-page .page-title{
+  position:relative;
+  z-index:5;
+  max-width:1200px;
+  margin:0 auto;
+  padding:96px 24px 0;
+  font-size:36px;
+  font-weight:800;
+  text-align:center;
+  color:var(--text);
+}
+
+body.proto-page.learning-mode .page-title{
+  background: linear-gradient(90deg, #fff, var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.proto-page .subtitle{
+  position:relative;
+  z-index:5;
+  max-width:1200px;
+  margin:10px auto 0;
+  padding:0 24px;
+  text-align:center;
+  font-size:18px;
+  color:var(--text-dim);
+}
+
+body.proto-page .container{
+  position:relative;
+  z-index:5;
+  max-width:1200px;
+  margin:0 auto;
+  padding:34px 24px 100px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:0 60px;
+  align-items:start;
+}
+
+body.proto-page .col{
+  display:flex;
+  flex-direction:column;
+}
+
+body.proto-page .container h2{
+  font-size:25px;
+  margin:16px 0 8px;
+  font-weight:700;
+  color:var(--text);
+}
+
+body.proto-page .container p{
+  font-size:18px;
+  line-height:1.6;
+  color:var(--text);
+  margin:10px 0;
+}
+
+body.proto-page .section{
+  position:relative;
+  border-top:1px solid var(--panel-border);
+  padding-top:10px;
+  padding-bottom:8px;
+}
+
+body.proto-page .section > h2:first-child,
+body.proto-page .section > p:first-child{
+  margin-top:0;
+}
+
+body.proto-page .section > :last-child{
+  margin-bottom:0;
+}
+
+body.proto-page .col > .section:last-child{
+  border-bottom:1px solid var(--panel-border);
+  padding-bottom:12px;
+}
+
+body.proto-page .term{
+  font-weight:bold;
+  color:var(--accent);
+}
+
+body.proto-page .meaning-signal{
+  margin:16px 0;
+  padding:20px 18px 22px;
+  border-radius:22px;
+  border:1px solid var(--panel-border);
+  background:var(--panel);
+}
+
+body.proto-page.learning-mode .meaning-signal{
+  box-shadow:0 0 34px rgba(79,179,255,0.08);
+}
+
+body.proto-page .meaning-signal p{
+  margin:10px 0;
+}
+
+body.proto-page .meaning-signal p:first-child{
+  margin-top:0;
+}
+
+body.proto-page .meaning-signal p:last-child{
+  margin-bottom:0;
+}
+
+body.proto-page .info-box{
+  direction:ltr;
+  margin:14px 0 0;
+  padding:16px 18px;
+  border-radius:18px;
+  border:1px solid var(--panel-border);
+  background:var(--code-bg);
+  font-family:'JetBrains Mono', monospace;
+}
+
+body.proto-page .info-row{
+  display:grid;
+  grid-template-columns:120px 1fr;
+  gap:10px;
+  align-items:center;
+  margin:7px 0;
+  font-size:15px;
+  color:var(--text-dim);
+}
+
+body.proto-page .info-label{
+  opacity:0.7;
+}
+
+body.proto-page .info-value{
+  font-weight:bold;
+  letter-spacing:0.5px;
+  color:var(--num);
+}
+
+body.proto-page .info-box.term-box{
+  direction:rtl;
+  font-family:'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body.proto-page .info-box.term-box .info-row{
+  grid-template-columns:110px 1fr;
+}
+
+body.proto-page .info-box.term-box .info-value{
+  font-weight:normal;
+  letter-spacing:normal;
+}
+
+@media (max-width:900px){
+  body.proto-page .container{
+    grid-template-columns:1fr;
+    max-width:620px;
+  }
+}
+
+@media (max-width:768px){
+  body.proto-page .page-title{
+    padding-top:88px;
+    font-size:28px;
+  }
+  body.proto-page .subtitle{
+    font-size:16px;
+  }
+  body.proto-page .container{
+    padding:24px 22px 90px;
+  }
+  body.proto-page .container h2{
+    font-size:22px;
+  }
+  body.proto-page .container p{
+    font-size:17px;
+  }
+  body.proto-page .info-row{
+    grid-template-columns:100px 1fr;
+    font-size:14px;
+  }
+  body.proto-page .info-box.term-box .info-row{
+    grid-template-columns:1fr;
+    gap:2px;
+  }
+}
+/* מספרים וחישובים בתוך שורת טקסט – אותו סגנון כמו קופסאות המספרים */
+.num{
+  font-family:'JetBrains Mono', monospace;
+  color:var(--num);
+  direction:ltr;
+  unicode-bidi:isolate;
+  display:inline-block;
+}
+
+/* כל הספרות באתר בפונט JetBrains Mono (העטיפה נעשית ב-waytosee.js). הצבע נשאר כמו הטקסט שמסביב. */
+.wts-digit{
+  font-family:'JetBrains Mono', monospace;
+}
+
+/* ========================================
+   שלד עמוד "מבוא" משותף - statistika-introduction / ccna-introduction / internet
+   כותרת + Grid של שלוש עמודות, בלי page-subtitle.
+
+   כל הכללים כאן מוגבלים ל-body.overview-page (קלאס שמוגדר ב-<body> של כל אחד
+   מהעמודים האלה) - כדי שלא "ידלפו" לעמודים אחרים באתר שמשתמשים באותם שמות
+   מחלקה כלליים כמו .container/.page-title/.section (לדוגמה intro.html,
+   professions.html, index.html, ip/ip.html, NAT/index.html, subnet/index.html).
+   עמוד שצריך לסטות מערך ספציפי מגדיר מחדש את אותו selector ב-<style> המקומי
+   שלו - הוא יגבר כי הוא מגיע אחרי קובץ זה ב-<head>.
+   ======================================== */
+
+body.overview-page .page-title{
+  max-width:1200px;
+  margin:0 auto;
+  padding:24px 24px 0;
+  font-size:42px;
+  margin-bottom:0;
+  padding-bottom:18px;
+  font-weight:800;
+  text-align:center;
+  color:var(--text);
+}
+
+body.overview-page.learning-mode .page-title{
+  background: linear-gradient(90deg, #fff, var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.overview-page .container{
+  position:relative;
+  z-index:5;
+  max-width:1200px;
+  margin:0 auto;
+  padding:24px 24px 70px;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:0 70px;
+  align-items:start;
+}
+
+body.overview-page .col{
+  display:flex;
+  flex-direction:column;
+}
+
+body.overview-page .container h2{ font-size:25px; margin:16px 0 8px; font-weight:700; color:var(--text); }
+
+body.overview-page .container p{
+  line-height:1.35;
+  margin:8px 0;
+}
+
+body.overview-page .section{
+  position:relative;
+  border-top:1px solid var(--panel-border);
+  padding-top:6px;
+  padding-bottom:8px;
+}
+
+body.overview-page .section > h2:first-child,
+body.overview-page .section > p:first-child{
+  margin-top:0;
+}
+
+body.overview-page .section > :last-child{
+  margin-bottom:0;
+}
+
+body.overview-page .col > .section:last-child{
+  border-bottom:1px solid var(--panel-border);
+  padding-bottom:12px;
+}
+
+body.overview-page .next-btn{
+  display:inline-block;
+  margin-top:34px;
+  padding:9px 28px;
+  border-radius:22px;
+  border:1px solid var(--panel-border);
+  color:var(--text-dim);
+  text-decoration:none;
+  font-size:18px;
+  background:var(--panel);
+  transition:0.3s ease;
+}
+
+body.overview-page .next-btn:hover{ color:var(--text); border-color:var(--accent); }
+
+body.overview-page.learning-mode .next-btn:hover{ box-shadow:0 0 24px rgba(79,179,255,0.10); }
+
+@media (max-width:600px){
+  body.overview-page .container{ grid-template-columns:1fr; }
+  body.overview-page .page-title{ font-size:34px; }
+  body.overview-page .container h2{ font-size:22px; }
+  body.overview-page .container p{ font-size:18px; }
+  body.overview-page .next-btn{ font-size:17px; padding:8px 24px; }
+}
+
+/* ========================================
+   שלד עמוד "סטטיסטיקה" משותף - statistika-scales / statistika-data-display /
+   statistika-dispersion / statistika-mode / statistika-relative / statistika-shape
+   כותרת + page-subtitle + Grid של שלוש עמודות (align-items:stretch) +
+   טבלאות/חישוב/ציטוט/היסטוגרמות משותפים.
+
+   כל הכללים כאן מוגבלים ל-body.stat-page (קלאס שמוגדר ב-<body> של כל אחד
+   מהעמודים האלה) - כדי שלא "ידלפו" לעמודים אחרים באתר שמשתמשים באותם שמות
+   מחלקה כלליים (לדוגמה statistika/statistika.html, שהוא בעצם מהמשפחה של
+   intro.html ולא מהמשפחה הזו, או thinking-station.html שמשתמש ב-.quote).
+   עמוד שצריך לסטות מערך ספציפי (לדוגמה statistika-relative.html ו-
+   statistika-shape.html עם .col > .section:only-child) מגדיר את זה ב-<style>
+   המקומי שלו.
+   ======================================== */
+
+body.stat-page .page-title{
+  position:relative;
+  z-index:5;
+  max-width:1200px;
+  margin:0 auto;
+  padding:24px 24px 0;
+  font-size:42px;
+  font-weight:800;
+  text-align:center;
+  color:var(--text);
+}
+
+body.stat-page.learning-mode .page-title{
+  background: linear-gradient(90deg, #fff, var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.stat-page .page-subtitle{
+  position:relative;
+  z-index:5;
+  text-align:center;
+  font-size:19px;
+  margin:6px 0 18px;
+  opacity:0.65;
+}
+
+body.stat-page .container{
+  position:relative;
+  z-index:5;
+  max-width:1200px;
+  margin:0 auto;
+  padding:24px 24px 70px;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:0 70px;
+  align-items:stretch;
+}
+
+body.stat-page .col{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:18px;
+}
+
+body.stat-page .container h2{ font-size:25px; margin:0 0 8px; font-weight:700; color:var(--text); }
+
+body.stat-page .container p{
+  line-height:1.45;
+  margin:8px 0;
+}
+
+body.stat-page .section{
+  position:relative;
+  border-top:1px solid var(--panel-border);
+  padding-top:10px;
+  padding-bottom:8px;
+  margin-bottom:0;
+}
+
+body.stat-page .section > :last-child{
+  margin-bottom:0;
+}
+
+body.stat-page .col > .section:last-child{
+  border-bottom:1px solid var(--panel-border);
+  padding-bottom:12px;
+}
+
+body.stat-page .data-table{
+  width:100%;
+  border-collapse:collapse;
+  margin:14px 0;
+  font-size:16px;
+  line-height:1.5;
+  text-align:right;
+}
+
+body.stat-page .data-table th,
+body.stat-page .data-table td{
+  padding:7px 6px;
+  border-bottom:1px solid var(--panel-border);
+  vertical-align:top;
+}
+
+body.stat-page .data-table th{
+  font-weight:500;
+  opacity:0.7;
+}
+
+body.stat-page .data-table td small{
+  display:block;
+  opacity:0.65;
+  font-size:14px;
+}
+
+body.stat-page .calc{
+  direction:ltr;
+  text-align:center;
+  font-size:18px;
+  margin:14px 0;
+  padding:10px;
+  border-radius:10px;
+  font-family:'JetBrains Mono', monospace;
+  color:var(--num);
+  background:var(--code-bg);
+}
+
+body.stat-page .calc strong{
+  font-size:21px;
+}
+
+body.stat-page .ltr{
+  direction:ltr;
+  unicode-bidi:isolate;
+  display:inline-block;
+}
+
+body.stat-page .pause{
+  font-style:italic;
+  opacity:0.6;
+}
+
+body.stat-page .container .quote{
+  text-align:center;
+  font-size:22px;
+  font-weight:300;
+  margin:22px 0;
+}
+
+body.stat-page .next-line{
+  margin-top:22px;
+  opacity:0.7;
+}
+
+body.stat-page .hist{
+  display:block;
+  width:100%;
+  height:auto;
+  direction:ltr;
+  margin:14px 0 6px;
+}
+
+body.stat-page .hist .bar path{
+  fill:currentColor;
+  opacity:0.55;
+  transition:opacity 0.2s ease;
+}
+
+body.stat-page .hist .bar:hover path{
+  opacity:0.85;
+}
+
+body.stat-page .hist .axis{
+  stroke:currentColor;
+  stroke-width:1;
+  opacity:0.35;
+}
+
+body.stat-page .hist text{
+  fill:currentColor;
+  text-anchor:middle;
+  font-family:Arial, sans-serif;
+}
+
+body.stat-page .hist .val{ font-size:13px; font-weight:bold; opacity:0.85; }
+body.stat-page .hist .lbl{ font-size:12px; opacity:0.6; }
+body.stat-page .hist.small .val{ font-size:13px; }
+body.stat-page .hist.small .lbl{ font-size:12px; }
+
+body.stat-page .hist-pair{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:14px 0 6px;
+}
+
+body.stat-page .hist-pair figure{
+  margin:0;
+}
+
+body.stat-page .hist-pair figcaption{
+  text-align:center;
+  font-size:14px;
+  opacity:0.65;
+}
+
+body.stat-page .hist-pair .hist{
+  margin:0 0 4px;
+}
+
+body.stat-page .section{
+  container-type:inline-size;
+}
+
+body.stat-page .numbers{
+  direction:ltr;
+  text-align:center;
+  font-size:16px;
+  /* הגופן מתכווץ לפי רוחב העמודה (עד 12px), כדי ששורת מספרים לא תישבר במסך קטן.
+     cqi = אחוז מרוחב ה-section (מוגדר כ-container למטה). דפדפן ישן נשאר על 16px. */
+  font-size:clamp(12px, calc((100cqi - 40px) / 17.5), 16px);
+  line-height:1.7;
+  margin:12px 0;
+  padding:10px;
+  border-radius:10px;
+  font-family:'JetBrains Mono', monospace;
+  color:var(--num);
+  background:var(--code-bg);
+  word-spacing:2px;
+}
+
+@media (max-width:600px){
+  body.stat-page .container{ grid-template-columns:1fr; }
+  body.stat-page .col{ gap:0; }
+  body.stat-page .col > .section:last-child{ border-bottom:none; }
+  body.stat-page .container > .col:last-child > .section:last-child{ border-bottom:1px solid var(--panel-border); }
+  body.stat-page .page-title{ font-size:34px; }
+  body.stat-page .container h2{ font-size:22px; }
+  body.stat-page .container p{ font-size:18px; }
+  body.stat-page .data-table{ font-size:15px; }
+}
+
+/* יישור לשני הצדדים ("כמו בעיתון") בפסקאות של עמודי המבוא ועמודי הפרוטוקולים.
+   :where שומר על משקל נמוך, כך ששורות שמוגדרות במפורש אחרת (למשל .final-line במרכז) נשארות כמו שהן. */
+:where(body.overview-page .section, body.proto-page .section) p{
+  text-align:justify;
+}
+
+/* טלפון: הכפתורים הצפים (בית, המרחב, מצב למידה) נעלמים בגלילה למטה
+   וחוזרים בגלילה למעלה. המחלקה floats-hidden נקבעת ב-waytosee.js,
+   ורק במסך טלפון (צר או נמוך). */
+@media (max-width: 600px), (max-height: 500px) {
+  #homeBtn,
+  #spaceBtn {
+    transition: color 0.8s ease, transform 0.3s ease, opacity 0.3s ease;
+  }
+  .focus-toggle {
+    transition: opacity 0.3s ease !important;
+  }
+  body.floats-hidden #homeBtn,
+  body.floats-hidden #spaceBtn,
+  body.floats-hidden .focus-toggle {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* ========================================
+   שורת זכויות יוצרים - נוצרת ב-waytosee.js בסוף כל דף.
+   יושבת בסוף התוכן ונגללת איתו (לא position:fixed), קטנה ועמומה.
+   הריווח התחתון משאיר מקום לכפתורים הצפים בתחתית המסך.
+   ======================================== */
+.wts-copyright{
+  position:relative;
+  z-index:5;
+  width:100%;
+  flex-basis:100%;
+  box-sizing:border-box;
+  padding:28px 16px 64px;
+  text-align:center;
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--text-dim);
+  opacity:0.56;
+  transition:color 0.8s ease;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .wts-copyright{
+    padding:22px 16px 56px;
+    font-size:10px;
+  }
+}
+
+/* ========================================
+   כפתור "הנושא הבא" - אותו משולש של כפתור הבית, הפוך (עומד על קודקודו),
+   בפינה השמאלית התחתונה. נוצר ב-waytosee.js רק בעמודים שיש להם המשך. */
+#nextBtn {
+  position: fixed;
+  bottom: 16px;
+  left: 26px;
+  right: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(20, 20, 20, 0.68);
+  transition: color 0.8s ease, transform 0.3s ease;
+
+  text-decoration: none;
+  z-index: 1000;
+  cursor: pointer;
+}
+
+#nextBtn svg {
+  display: block;
+}
+
+#nextBtn:hover {
+  transform: scale(1.08);
+}
+
+body.learning-mode #nextBtn {
+  color: rgba(240, 240, 240, 0.88);
+}
+
+/* כיתוב היעד - רק בפרקים של עמוד אחד, כשהכפתור מוביל לעמוד התחומים */
+#nextBtn .next-label {
+  font-family: 'Heebo', system-ui, sans-serif;
+  font-size: 13px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  #nextBtn {
+    left: 6px;
+    bottom: 10px;
+    transition: color 0.8s ease, transform 0.3s ease, opacity 0.3s ease;
+  }
+  body.floats-hidden #nextBtn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  /* במסך מגע אין ריחוף: בלי הגדלה שנתקעת אחרי נגיעה */
+  #homeBtn:hover,
+  #nextBtn:hover,
+  #spaceBtn:hover {
+    transform: none;
+  }
+  /* שטח לחיצה קצת גדול יותר לאצבע (מתון, כדי שלא יהיו רגישים מדי): ריפוד שקוף מסביב, והשוליים השליליים
+     משאירים את המשולשים ואת הנקודות בדיוק באותו מקום על המסך */
+  #homeBtn,
+  #nextBtn,
+  #spaceBtn {
+    padding: 6px;
+    margin: -6px;
+  }
+}
+
+/* ========================================
+   טאבלט במצב מאוזן (מסך מגע רחב): כפתורי הניווט יושבים בפינות, והטקסט הגיע
+   עד הקצוות ונכנס מתחתם. כאן מרחיקים את התוכן מהצדדים, כך שלכפתורים
+   יש "שוליים" משלהם ואין התנגשות עם הטקסט. מחשב וטלפון לא מושפעים.
+   ======================================== */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 900px) and (max-width: 1400px) {
+  body {
+    padding-left: 64px !important;
+    padding-right: 64px !important;
+    box-sizing: border-box;
+  }
+}
+
+
+/* ========================================
+   גופן הכותרות: Varela Round, בכל האתר
+   כותרות הדפים, כותרות המשנה, הסיסמה "כשמבינים — רואים"
+   והכיתוב בדף הבית (Way To See והסיסמה שמתחתיו).
+   ל-Varela Round יש משקל אחד בלבד. font-synthesis:none מונע מהדפדפן
+   "לעבות" אותו באופן מלאכותי בכותרות שמוגדרות כעבות.
+   "body" לפני שמות המחלקות של דף הבית נותן לכלל הזה עדיפות
+   על הגופנים שמוגדרים מקומית ב-index.html.
+   ======================================== */
+h1, h2, h3, h4,
+.page-title,
+.motto,
+body .brand-en,
+body .brand-he{
+  font-family:'Varela Round', 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-synthesis:none;
+}
+
+
+/* ========================================
+   סיבוב איטי ומתמשך של שני משולשי הניווט (סיבוב שלם כל 30 שניות).
+   משולש הבית מחזיר אחורה, ולכן מסתובב נגד כיוון השעון.
+   משולש "הנושא הבא" לוקח קדימה, ולכן מסתובב עם כיוון השעון.
+   כל משולש מסתובב סביב המרכז שלו, כך שהוא נשאר באותו מקום.
+   ======================================== */
+#homeBtn svg{
+  transform-origin: 50% 60%;
+  animation: navTriSpin 30s linear infinite reverse;
+}
+
+#nextBtn svg{
+  transform-origin: 50% 39.4%;
+  animation: navTriSpin 30s linear infinite;
+}
+
+@keyframes navTriSpin{
+  from{ transform: rotate(0deg); }
+  to{ transform: rotate(360deg); }
+}
+
+/* ========================================
+   נקודות המרחב: תנועת גל נחשית (עולות ויורדות אחת אחרי השנייה).
+   מעל התנועה ממשיך סבב הבהירות הקיים, בקצב איטי פי 2 מהגל,
+   כך ששני הקצבים השונים יוצרים תנועה קצת מבלבלת שמושכת את העין.
+   ======================================== */
+#spaceBtn svg{
+  overflow: visible;
+}
+
+.space-dot-1{
+  animation: spaceWave 1.2s ease-in-out 0s infinite alternate,
+             spaceShadeEdge 4.8s ease-in-out 0s infinite;
+}
+
+.space-dot-2{
+  animation: spaceWave 1.2s ease-in-out -0.3s infinite alternate,
+             spaceShadeMid 4.8s ease-in-out infinite;
+}
+
+.space-dot-3{
+  animation: spaceWave 1.2s ease-in-out -0.6s infinite alternate,
+             spaceShadeEdge 4.8s ease-in-out -2.4s infinite;
+}
+
+@keyframes spaceWave{
+  from{ transform: translateY(-5px); }
+  to{ transform: translateY(5px); }
+}
+
+/* ========================================
+   מפתח הפה: נדנוד איטי כמו כיסא נדנדה, על הקשת הגדולה שלו
+   (הקשת שמקבילה לשתי הנקודות). נדנוד שלם, הלוך וחזור, כל 7.2 שניות,
+   באותו קצב של פס האור שעובר עליו. 6 מעלות לכל צד.
+   משתמשים ב-rotate וב-translate הנפרדים (ולא ב-transform),
+   כדי לא להתנגש בהגדרות ה-transform הקיימות של הכפתור.
+   ======================================== */
+.focus-toggle{
+  transform-origin: 36% 41% !important;
+  animation: clefRock 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes clefRock{
+  from{ rotate: -6deg; translate: 0 -0.7px; }
+  to{ rotate: 6deg; translate: 0 0.7px; }
+}
+</style>
+
+<style>
+/* שלד העמוד נמצא ב-waytosee.css תחת body.stat-page. כאן רק מה שייחודי לעמודי תרגול. */
+
+.answer-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin:12px 0 6px;
+}
+.answer-row label{ font-size:17px; color:var(--text); }
+.answer-row input{
+  width:110px;
+  padding:8px 10px;
+  border-radius:12px;
+  border:1px solid var(--panel-border);
+  background:var(--panel);
+  color:var(--text);
+  font-family:"JetBrains Mono", monospace;
+  font-size:17px;
+  text-align:center;
+  direction:ltr;
+}
+.choices{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 6px; }
+.choice, .check-btn{
+  padding:8px 16px;
+  border-radius:14px;
+  border:1px solid var(--panel-border);
+  background:var(--panel);
+  color:var(--text);
+  font-family:inherit;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s ease;
+}
+.choice:hover, .check-btn:hover{ border-color:var(--accent); }
+.choice.picked{ border-color:var(--accent); background:rgba(120,170,255,0.10); }
+.feedback{ min-height:1.6em; margin:4px 0 8px; font-size:17px; }
+.feedback.ok{ color:var(--accent-2); }
+.feedback.no{ color:var(--text-dim); }
+
+.practice details{ margin:6px 0; }
+.practice summary{
+  cursor:pointer;
+  color:var(--accent);
+  font-size:16px;
+  list-style:none;
+}
+.practice summary::-webkit-details-marker{ display:none; }
+.practice summary::before{ content:"◂ "; }
+.practice details[open] summary::before{ content:"▾ "; }
+.practice details > div{ padding:8px 0 4px; }
+</style>
+</head>
+
+<body class="stat-page practice">
+
+<div class="rain" id="rain"></div>
+
+<h1 class="page-title">עכשיו תורך</h1>
+<p class="page-subtitle">תרגול: ממוצע, חציון ושכיח</p>
+
+<div class="container">
+
+<div class="col">
+
+  <div class="section">
+    <h2>הצורך</h2>
+    <p>הוא לבדוק שההבנה עובדת גם על נתונים חדשים, בלי שמישהו מראה את הדרך.</p>
+    <p>בכל תרגיל: פותרים, בודקים. אם נתקעים, פותחים רמז. ואם עדיין לא, יש פתרון מלא, שלב אחרי שלב.</p>
+  </div>
+
+  <div class="section ex" data-answers="7">
+    <h2>תרגיל 1</h2>
+    <p>שבעה סטודנטים רשמו כמה שעות ישנו בלילה שלפני המבחן:</p>
+    <div class="numbers">6, 7, 7, 8, 5, 9, 7</div>
+    <p>מה הממוצע?</p>
+    <div class="answer-row"><label>ממוצע:</label><input inputmode="decimal"><button class="check-btn">בדיקה</button></div>
+    <p class="feedback"></p>
+    <details><summary>רמז</summary><div><p>לחבר את כל הערכים, ואז לחלק במספר הערכים.</p></div></details>
+    <details><summary>פתרון מלא</summary><div>
+      <p>סכום הערכים:</p>
+      <div class="calc">6 + 7 + 7 + 8 + 5 + 9 + 7 = <strong>49</strong></div>
+      <p>מספר הערכים הוא 7:</p>
+      <div class="calc">49 ÷ 7 = <strong>7</strong></div>
+    </div></details>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section ex" data-answers="14">
+    <h2>תרגיל 2</h2>
+    <p>מחיר כוס קפה בחמישה בתי קפה ליד הקמפוס, בשקלים:</p>
+    <div class="numbers">14, 9, 22, 11, 16</div>
+    <p>מה החציון?</p>
+    <div class="answer-row"><label>חציון:</label><input inputmode="decimal"><button class="check-btn">בדיקה</button></div>
+    <p class="feedback"></p>
+    <details><summary>רמז</summary><div><p>הערכים לא מסודרים. קודם לסדר מהקטן לגדול.</p></div></details>
+    <details><summary>פתרון מלא</summary><div>
+      <p>מסדרים:</p>
+      <div class="calc">9, 11, <strong>14</strong>, 16, 22</div>
+      <p>יש 5 ערכים, מספר אי־זוגי, ולכן יש אמצעי אחד: הערך השלישי. שניים מתחתיו, שניים מעליו.</p>
+      <div class="calc">חציון = <strong>14</strong></div>
+    </div></details>
+  </div>
+
+  <div class="section ex" data-answers="7">
+    <h2>תרגיל 3</h2>
+    <p>מספר הספרים שקראו שישה אנשים בשנה האחרונה:</p>
+    <div class="numbers">3, 8, 5, 12, 10, 6</div>
+    <p>מה החציון?</p>
+    <div class="answer-row"><label>חציון:</label><input inputmode="decimal"><button class="check-btn">בדיקה</button></div>
+    <p class="feedback"></p>
+    <details><summary>רמז</summary><div><p>מספר הערכים זוגי, אז באמצע עומדים שניים.</p></div></details>
+    <details><summary>פתרון מלא</summary><div>
+      <p>מסדרים:</p>
+      <div class="calc">3, 5, <strong>6</strong>, <strong>8</strong>, 10, 12</div>
+      <p>באמצע עומדים הערך השלישי והרביעי, 6 ו־8. לוקחים את הממוצע של שניהם:</p>
+      <div class="calc">(6 + 8) ÷ 2 = <strong>7</strong></div>
+    </div></details>
+  </div>
+
+</div>
+
+<div class="col">
+
+  <div class="section ex" data-choice="אוטובוס">
+    <h2>תרגיל 4</h2>
+    <p>שאלו 30 סטודנטים איך הם מגיעים לקמפוס:</p>
+    <div class="numbers">אוטובוס 12, הליכה 8, רכב 7, אופניים 3</div>
+    <p>מה השכיח?</p>
+    <div class="choices"><button class="choice">אוטובוס</button><button class="choice">הליכה</button><button class="choice">רכב</button><button class="choice">אופניים</button></div>
+    <p class="feedback"></p>
+    <details><summary>רמז</summary><div><p>אין כאן מספרים לחבר. מה מופיע הכי הרבה פעמים?</p></div></details>
+    <details><summary>פתרון מלא</summary><div>
+      <p>אוטובוס מופיע 12 פעמים, יותר מכל אמצעי אחר, ולכן הוא השכיח.</p>
+      <p>ממוצע וחציון אי אפשר לחשב כאן, כי אלה קטגוריות בסולם שמי.</p>
+    </div></details>
+  </div>
+
+  <div class="section ex" data-answers="17.83|9.5">
+    <h2>תרגיל 5</h2>
+    <p>המשכורות של שישה עובדים בחברה קטנה, באלפי שקלים:</p>
+    <div class="numbers">8, 9, 9, 10, 11, 60</div>
+    <p>מה הממוצע ומה החציון? (אפשר לעגל לשתי ספרות אחרי הנקודה)</p>
+    <div class="answer-row"><label>ממוצע:</label><input inputmode="decimal"><label>חציון:</label><input inputmode="decimal"><button class="check-btn">בדיקה</button></div>
+    <p class="feedback"></p>
+    <details><summary>רמז</summary><div><p>הערכים כבר מסודרים. שימו לב לערך 60, ולמה הוא עושה לכל אחד מהמדדים.</p></div></details>
+    <details><summary>פתרון מלא</summary><div>
+      <div class="calc">8 + 9 + 9 + 10 + 11 + 60 = <strong>107</strong></div>
+      <div class="calc">107 ÷ 6 ≈ <strong>17.83</strong></div>
+      <p>6 ערכים, באמצע עומדים 9 ו־10:</p>
+      <div class="calc">(9 + 10) ÷ 2 = <strong>9.5</strong></div>
+      <p>חמישה מתוך שישה עובדים מרוויחים 11 אלף או פחות. הממוצע, 17.83, לא מתאר אף אחד מהם, כי משכורת אחת גבוהה משכה אותו למעלה. החציון, 9.5, מתאר הרבה יותר טוב משכורת טיפוסית.</p>
+    </div></details>
+  </div>
+
+  <div class="section ex" data-answers="8">
+    <h2>תרגיל 6</h2>
+    <p>הממוצע של ארבעה מספרים הוא 10. שלושה מהם הם:</p>
+    <div class="numbers">8, 9, 15</div>
+    <p>מה המספר הרביעי?</p>
+    <div class="answer-row"><label>המספר הרביעי:</label><input inputmode="decimal"><button class="check-btn">בדיקה</button></div>
+    <p class="feedback"></p>
+    <details><summary>רמז</summary><div><p>אם הממוצע של 4 מספרים הוא 10, מה הסכום של כולם?</p></div></details>
+    <details><summary>פתרון מלא</summary><div>
+      <p>ממוצע = סכום ÷ מספר הערכים, ולכן:</p>
+      <div class="calc">סכום = 10 × 4 = <strong>40</strong></div>
+      <p>הסכום של שלושת המספרים הידועים:</p>
+      <div class="calc">8 + 9 + 15 = <strong>32</strong></div>
+      <div class="calc">40 − 32 = <strong>8</strong></div>
+    </div></details>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+// בדיקת תשובות: מספרים נבדקים עם סטייה קטנה (לעיגול), בחירות לפי הטקסט.
+(function () {
+  var OK = "נכון.";
+  var NO = "לא בדיוק. אפשר לנסות שוב, או לפתוח רמז.";
+  function num(v) { return parseFloat(String(v).replace(",", ".").trim()); }
+
+  document.querySelectorAll(".ex").forEach(function (ex) {
+    var fb = ex.querySelector(".feedback");
+    function show(good) {
+      fb.textContent = good ? OK : NO;
+      fb.className = "feedback " + (good ? "ok" : "no");
+    }
+
+    if (ex.dataset.answers) {
+      var answers = ex.dataset.answers.split("|").map(Number);
+      var inputs = ex.querySelectorAll("input");
+      function check() {
+        var good = true;
+        inputs.forEach(function (inp, i) {
+          var v = num(inp.value);
+          if (isNaN(v) || Math.abs(v - answers[i]) > 0.011) good = false;
+        });
+        show(good);
+      }
+      ex.querySelector(".check-btn").addEventListener("click", check);
+      inputs.forEach(function (inp) {
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") check(); });
+      });
+    }
+
+    if (ex.dataset.choice) {
+      ex.querySelectorAll(".choice").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          ex.querySelectorAll(".choice").forEach(function (b) { b.classList.remove("picked"); });
+          btn.classList.add("picked");
+          show(btn.textContent.trim() === ex.dataset.choice);
+        });
+      });
+    }
+  });
+})();
+</script>
+
+
+</body>
+</html>
