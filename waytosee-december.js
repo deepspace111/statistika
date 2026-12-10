@@ -56,6 +56,12 @@
     ".wts-dec-note{font-size:11px;color:var(--text-dim);letter-spacing:.3px;white-space:nowrap}",
     ".wts-dec-notes{display:flex;flex-direction:column;align-items:center;gap:2px}",
     ".wts-dec-spacer{display:none}",
+    // סימן קטן במקום הספירה ל־א׳ בטבת: מופיע לאט וזוהר בעדינות, בלי להסביר
+    ".wts-dec-mark{display:inline-flex;align-items:center;gap:6px;color:#d9b44a;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;direction:ltr;opacity:0;animation:wtsDecMarkIn 2.5s ease-out forwards,wtsDecMarkGlow 4s ease-in-out 2.5s infinite}",
+    ".wts-dec-mark .star{display:inline-block;animation:wtsDecStar 6s linear infinite}",
+    "@keyframes wtsDecMarkIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}",
+    "@keyframes wtsDecMarkGlow{0%,100%{text-shadow:0 0 0 rgba(217,180,74,0)}50%{text-shadow:0 0 8px rgba(217,180,74,.65)}}",
+    "@keyframes wtsDecStar{to{transform:rotate(360deg)}}",
     // בטלפון: הכול נכנס לפס דק אחד מעל הכותרת, והעמוד יורד קצת כדי לפנות לו מקום
     "@media (max-width:700px){" +
       ".wts-dec-spacer{display:block;height:50px}" +
@@ -172,7 +178,6 @@
     row += t + "</div>";
 
     var html = row + '<div class="wts-dec-notes">';
-    if (isBirthday) html += '<div class="wts-dec-note">היום יום הולדת</div>';
     html += '<div class="wts-dec-note" id="wtsDecCount"></div></div>';
     corner.innerHTML = html;
     document.body.appendChild(corner);
@@ -195,7 +200,12 @@
       countEl.innerHTML = target - now <= 0 ? (year + 1) + " ✨" : countdown(target, year + 1);
       if (tevetEl) {
         if (now >= tevetEnd) tevetEl.textContent = "";
-        else if (now >= tevetStart) tevetEl.textContent = "היום א׳ בטבת";
+        else if (now >= tevetStart) {
+          if (!tevetEl.getAttribute("data-mark")) {
+            tevetEl.setAttribute("data-mark", "1");
+            tevetEl.innerHTML = '<span class="wts-dec-mark"><span class="star">✦</span>50<span class="star">✦</span></span>';
+          }
+        }
         else tevetEl.innerHTML = countdown(tevetStart, "א׳ בטבת");
       }
       setTimeout(tick, 1000 - (Date.now() % 1000));
