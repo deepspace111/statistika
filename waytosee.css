@@ -1234,3 +1234,42 @@ body .brand-he{
   from{ rotate: -6deg; translate: 0 -0.7px; }
   to{ rotate: 6deg; translate: 0 0.7px; }
 }
+
+/* ===== תחנות חשיבה: כל מה שמעל הקו שמתחת למשפט הפתיחה נשאר קבוע =====
+   (במסך רחב בלבד. המחלקה station-fixed והמשתנים --head-h ו---bar-h נקבעים ב-waytosee.js)
+   הכותרת, הנוסחה ומשפט הפתיחה נשארים למעלה, וההסברים גוללים מתחת לקו ונעלמים בו. */
+body.station-fixed .room-head{
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  background: var(--bar-bg);
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+body.station-fixed .formula-bar{ top: var(--head-h, 0px); }
+body.station-fixed .formula-bar::after{ display: none; }
+body.station-fixed .station-lead{
+  position: sticky;
+  top: calc(var(--head-h, 0px) + var(--bar-h, 0px));
+  z-index: 6;
+  background: var(--bar-bg);
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  margin-bottom: 0;
+  padding-bottom: 30px;
+  /* בעמוד המשפט שקוף מעט (opacity 0.8). כאן הרקע חייב להיות אטום, אז השקיפות עוברת לצבע הטקסט בלבד */
+  opacity: 1;
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+}
+/* הקו הקבוע, באותו רוחב כמו קווי ההסברים */
+body.station-fixed .station-lead::after{
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--line-l, 0);
+  right: var(--line-r, 0);
+  border-top: 1px solid var(--panel-border);
+  pointer-events: none;
+}
+/* הקו העליון של ההסבר הראשון יושב בדיוק על הקו הקבוע, אז מסתירים אותו כדי שלא יהיה קו כפול */
+body.station-fixed .station-lead + .sym{ border-top-color: transparent; }

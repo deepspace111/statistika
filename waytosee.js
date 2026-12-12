@@ -570,9 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let bowl = null;
     let rampTimer = null;
     let restoreTimer = null;
-    // מה שכבר דולק כשהעמוד נטען לא משמיע צליל
-    const firstCard = document.querySelector(".sym.on");
-    let lastKey = firstCard ? firstCard.dataset.k : null;
+    let lastKey = null;
 
     // שינוי עוצמה הדרגתי של הרעש, שאפשר לעצור באמצע
     function rampNoise(target, duration) {
@@ -614,8 +612,133 @@ document.addEventListener("DOMContentLoaded", () => {
       if (key && key !== lastKey) playBowl();
       lastKey = key;
     });
-    document.querySelectorAll(".sym").forEach(card => {
-      observer.observe(card, { attributes: true, attributeFilter: ["class"] });
+    // מה שכבר דולק כשהעמוד נטען לא משמיע צליל: מתחילים להקשיב רק אחרי שהעמוד סיים להדליק
+    setTimeout(() => {
+      const firstCard = document.querySelector(".sym.on");
+      lastKey = firstCard ? firstCard.dataset.k : null;
+      document.querySelectorAll(".sym").forEach(card => {
+        observer.observe(card, { attributes: true, attributeFilter: ["class"] });
+      });
+    }, 0);
+  }
+});
+
+// ===== תחנות חשיבה: הנוסחה הדבוקה וההסברים =====
+// פועל בכל עמוד שיש בו formulaBar (נוסחה שנשארת למעלה) וכרטיסי הסבר (.sym).
+// בזמן הגלילה נדלק הסבר אחד, ואיתו החלק שלו בנוסחה.
+// ההסבר הדולק הוא תמיד הסבר שגלוי כולו: ברגע שהסבר מתחיל להיחתך
+// מאחורי החלק הקבוע, הוא נכבה וההסבר הבא נדלק.
+// במסך רחב (מעל 600px) כל מה שמעל הקו שמתחת למשפט הפתיחה נשאר קבוע:
+// הכותרת, הנוסחה ומשפט הפתיחה (העיצוב ב-waytosee.css, body.station-fixed).
+// בנייד רק הנוסחה נשארת למעלה, כדי שיישאר מקום להסברים.
+// חלק בנוסחה עם data-also="..." נדלק גם עם ההסבר שהשם שלו כתוב שם
+// (למשל בתוחלת: x ו-μ נדלקים גם עם "כמה רחוק הערך").
+document.addEventListener("DOMContentLoaded", () => {
+  const bar = document.getElementById("formulaBar");
+  if (!bar) return;
+  const parts = bar.querySelectorAll(".part");
+  const cards = Array.from(document.querySelectorAll(".sym"));
+  if (!cards.length) return;
+  const spacer = document.getElementById("endSpacer");
+  const head = document.querySelector(".room-head");
+  const leadEl = bar.nextElementSibling;
+  const lead = leadEl && leadEl.classList.contains("lead") ? leadEl : null;
+  if (lead) lead.classList.add("station-lead");
+  const LINE_GAP = 40;
+
+  function isFixed() {
+    return document.body.classList.contains("station-fixed");
+  }
+  // החלק התחתון של מה שנשאר קבוע למעלה: הקו שמתחת למשפט הפתיחה, או בנייד תחתית הנוסחה
+  function edge() {
+    return (isFixed() ? lead : bar).getBoundingClientRect();
+  }
+  function layout() {
+    document.body.classList.toggle("station-fixed", !!(head && lead && window.innerWidth > 600));
+    document.documentElement.style.setProperty("--head-h", (isFixed() ? head.offsetHeight : 0) + "px");
+  }
+
+  function light(key) {
+    bar.classList.toggle("has-active", !!key);
+    parts.forEach(p => {
+      const also = (p.dataset.also || "").split(" ");
+      p.classList.toggle("on", !!key && (p.dataset.k === key || also.includes(key)));
+    });
+    cards.forEach(c => c.classList.toggle("on", c.dataset.k === key));
+  }
+
+  // במסך רחב האתר מוגדל (zoom), ומדידות המסך מגיעות כבר מוגדלות
+  function zoomFactor() {
+    return parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  }
+
+  function setBarHeight() {
+    document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+    // הקו הקבוע מתחת לנוסחה מתיישר בדיוק עם הקווים של הכרטיסים
+    const z = zoomFactor();
+    const b = bar.getBoundingClientRect();
+    const c = cards[0].getBoundingClientRect();
+    bar.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
+    bar.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
+    if (lead) {
+      lead.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
+      lead.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
+    }
+  }
+
+  // בסוף העמוד יש מרווח בדיוק בגודל הנדרש, כדי שגם הכרטיס האחרון יוכל לעלות עד הקו
+  function fitSpacer() {
+    layout();
+    setBarHeight();
+    if (!spacer) return;
+    spacer.style.height = "0px";
+    const z = zoomFactor();
+    const last = cards[cards.length - 1];
+    // כשמגיעים לסוף העמוד, החלק הקבוע תופס את כל הגובה הזה מלמעלה
+    let fixedH = bar.getBoundingClientRect().height;
+    if (isFixed()) {
+      fixedH += head.getBoundingClientRect().height + lead.getBoundingClientRect().height
+        + (parseFloat(getComputedStyle(lead).marginTop) || 0) * z;
+    }
+    const line = fixedH + LINE_GAP * z;
+    const below = document.documentElement.scrollHeight - (last.getBoundingClientRect().top + window.scrollY);
+    spacer.style.height = Math.max(0, (window.innerHeight - line - below + 2) / z) + "px";
+  }
+
+  // "קו קריאה" קבוע, ממש מתחת לנוסחה: כרטיס נדלק כשהראש שלו מגיע לקו.
+  // אם הכרטיס הזה כבר נחתך מאחורי הנוסחה, נדלק הכרטיס שאחריו.
+  function update() {
+    // בנייד, בראש העמוד עוד שום הסבר לא דולק. במסך רחב ההסבר הראשון כבר מחכה מתחת לקו
+    if (!isFixed() && window.scrollY < 40) { light(null); return; }
+    const barBottom = edge().bottom;
+    const line = barBottom + LINE_GAP * zoomFactor();
+    let index = -1;
+    cards.forEach((c, i) => { if (c.getBoundingClientRect().top <= line) index = i; });
+    if (index === -1) { light(null); return; }
+    // "נחתך" = גם הכותרת שלו כבר נכנסת מאחורי החלק הקבוע (הריווח הריק בראש הכרטיס לא נחשב)
+    const card = cards[index];
+    const title = card.querySelector("h2") || card;
+    if (title.getBoundingClientRect().top < barBottom - 1 && cards[index + 1]) index++;
+    light(cards[index].dataset.k);
+  }
+
+  // סימן רחב מהעמודה שלו מוקטן בדיוק כמה שצריך, כדי שלא יעלה על הכותרת וההסבר
+  function fitGlyphs() {
+    document.querySelectorAll(".sym .glyph").forEach(g => {
+      const m = g.querySelector("math");
+      if (!m) return;
+      m.style.fontSize = "";
+      const room = g.getBoundingClientRect().width;
+      const w = m.getBoundingClientRect().width;
+      if (w > room) m.style.fontSize = (room / w * 0.96) + "em";
     });
   }
+
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", () => { fitSpacer(); update(); fitGlyphs(); });
+  window.addEventListener("load", () => { fitSpacer(); update(); fitGlyphs(); });
+  if (document.fonts) document.fonts.ready.then(fitGlyphs);
+  fitSpacer();
+  update();
+  fitGlyphs();
 });

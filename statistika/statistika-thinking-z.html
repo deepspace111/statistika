@@ -273,72 +273,7 @@ p math, .ex math { font-size: 1.1em; }
 
 </main>
 
-<script>
-  // החלק שמוסבר כרגע נדלק בנוסחה שלמעלה
-  const bar = document.getElementById("formulaBar");
-  const parts = bar.querySelectorAll(".part");
-  const cards = document.querySelectorAll(".sym");
-  function light(key) {
-    bar.classList.toggle("has-active", !!key);
-    parts.forEach(p => p.classList.toggle("on", p.dataset.k === key));
-    cards.forEach(c => c.classList.toggle("on", c.dataset.k === key));
-  }
-  // "קו קריאה" קבוע, ממש מתחת לנוסחה שלמעלה: כרטיס נדלק כשהראש שלו
-  // מגיע לקו הזה, כלומר כשהוא עולה לחלק העליון של המסך.
-  // בסוף העמוד יש מרווח בדיוק בגודל הנדרש, כדי שגם הכרטיס האחרון יוכל לעלות עד הקו.
-  const spacer = document.getElementById("endSpacer");
-  const LINE_GAP = 40;
-  // במסך רחב האתר מוגדל (zoom), ומדידות המסך מגיעות כבר מוגדלות
-  function zoomFactor() {
-    return parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-  }
-  function setBarHeight() {
-    document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
-    // הקו הקבוע מתחת לנוסחה מתיישר בדיוק עם הקווים של הכרטיסים
-    const z = zoomFactor();
-    const b = bar.getBoundingClientRect();
-    const c = cards[0].getBoundingClientRect();
-    bar.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
-    bar.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
-  }
-  function fitSpacer() {
-    setBarHeight();
-    spacer.style.height = "0px";
-    const z = zoomFactor();
-    const last = cards[cards.length - 1];
-    const line = bar.getBoundingClientRect().height + LINE_GAP * z;
-    const below = document.documentElement.scrollHeight - (last.getBoundingClientRect().top + window.scrollY);
-    spacer.style.height = Math.max(0, (window.innerHeight - line - below + 2) / z) + "px";
-  }
-  function update() {
-    const line = bar.getBoundingClientRect().bottom + LINE_GAP * zoomFactor();
-    let active = null;
-    cards.forEach(c => { if (c.getBoundingClientRect().top <= line) active = c; });
-    light(window.scrollY < 40 || !active ? null : active.dataset.k);
-  }
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", () => { fitSpacer(); update(); });
-  window.addEventListener("load", () => { fitSpacer(); update(); });
-  fitSpacer();
-  update();
-
-  // סימן רחב מהעמודה שלו מוקטן בדיוק כמה שצריך, כדי שלא יעלה על הכותרת וההסבר
-  function fitGlyphs() {
-    document.querySelectorAll(".sym .glyph").forEach(g => {
-      const m = g.querySelector("math");
-      if (!m) return;
-      m.style.fontSize = "";
-      const room = g.getBoundingClientRect().width;
-      const w = m.getBoundingClientRect().width;
-      if (w > room) m.style.fontSize = (room / w * 0.96) + "em";
-    });
-  }
-  window.addEventListener("resize", fitGlyphs);
-  window.addEventListener("load", fitGlyphs);
-  if (document.fonts) document.fonts.ready.then(fitGlyphs);
-  fitGlyphs();
-</script>
-
+<!-- הדלקת ההסברים והנוסחה מגיעה מ-waytosee.js (מערכת העצבים המרכזית) -->
 <script>
   // המשולש מחזיר לעמוד ציוני התקן.
   window.waytoseeParentOverride = "statistika/statistika-zscores.html";
