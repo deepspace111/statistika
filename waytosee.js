@@ -757,10 +757,31 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // הנוסחה עם המספרים (אם יש) מוקטנת בדיוק כמה שצריך כדי להיכנס בשורה אחת
+  const nums = bar.querySelector(".formula-nums");
+  function fitNums() {
+    if (!nums) return;
+    nums.style.fontSize = "";
+    const cs = getComputedStyle(bar);
+    const z = zoomFactor();
+    let room = bar.clientWidth * z - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * z;
+    if (cs.display === "flex") {
+      // לצד הנוסחה עם האותיות: המקום שנשאר אחריה ואחרי הרווח ביניהן
+      const letters = Array.from(bar.children).find(el => el.tagName.toLowerCase() === "math" && el !== nums);
+      if (letters) room -= letters.getBoundingClientRect().width + (parseFloat(cs.columnGap) || 0) * z;
+    }
+    // רוחב התוכן עצמו: נוסחה לא נשברת לשורות, אז מה שלא נכנס גולש החוצה (scrollWidth)
+    const w = Math.max(nums.getBoundingClientRect().width, nums.scrollWidth * z);
+    const base = parseFloat(getComputedStyle(nums).fontSize);
+    if (w > room) nums.style.fontSize = (base * room / w * 0.97) + "px";
+  }
+  function fitAll() { fitNums(); fitSpacer(); update(); fitGlyphs(); }
+
   window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", () => { fitSpacer(); update(); fitGlyphs(); });
-  window.addEventListener("load", () => { fitSpacer(); update(); fitGlyphs(); });
-  if (document.fonts) document.fonts.ready.then(fitGlyphs);
+  window.addEventListener("resize", fitAll);
+  window.addEventListener("load", fitAll);
+  if (document.fonts) document.fonts.ready.then(fitAll);
+  fitNums();
   fitSpacer();
   update();
   fitGlyphs();
