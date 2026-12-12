@@ -567,12 +567,35 @@ document.addEventListener("DOMContentLoaded", () => {
     const BOWL_VOLUME = 0.55;   // עוצמת הקערה
     const NOISE_NORMAL = 0.60;  // עוצמת הרעש הרגילה (כמו ב-startBrownNoise)
     const NOISE_DUCKED = 0.30;  // עוצמת הרעש בזמן הקערה
-    let bowl = null;
     let rampTimer = null;
     let restoreTimer = null;
     let lastKey = null;
 
+    // הקערה מתנגנת דרך Web Audio ולא דרך תגית audio חדשה בכל מכה:
+    // בנייד (בעיקר iPhone) הדפדפן מסרב לנגן צליל חדש בזמן גלילה,
+    // אבל מנוע שמע שנפתח פעם אחת בלחיצה (למשל על המפתח) ממשיך לעבוד גם אחר כך.
+    let ctx = null;
+    let bowlBuffer = null;
+    let bowlGain = null; // העוצמה של המכה שמתנגנת עכשיו
+    function unlockAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ctx) {
+        ctx = new AC();
+        fetch(bowlSrc)
+          .then(r => r.arrayBuffer())
+          .then(data => new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)))
+          .then(buffer => { bowlBuffer = buffer; })
+          .catch(error => console.warn("שגיאת שמע (קערה):", error && error.message, bowlSrc));
+      }
+      if (ctx.state === "suspended") ctx.resume();
+    }
+    ["pointerdown", "touchend", "click", "keydown"].forEach(type => {
+      document.addEventListener(type, unlockAudio, { capture: true, passive: true });
+    });
+
     // שינוי עוצמה הדרגתי של הרעש, שאפשר לעצור באמצע
+    // (ב-iPhone הדפדפן לא מאפשר לשנות עוצמה של תגית audio, אז שם הרעש פשוט נשאר כמו שהוא)
     function rampNoise(target, duration) {
       clearInterval(rampTimer);
       const steps = 30;
@@ -588,19 +611,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function playBowl() {
       if (currentMode !== "on" || !brownNoise || brownNoise.paused) return;
+      if (!ctx || !bowlBuffer || ctx.state !== "running") return;
+      const now = ctx.currentTime;
       // מכה קודמת שעוד מהדהדת דועכת מהר, כדי שלא ייווצר בלגן
-      if (bowl) {
-        const old = bowl;
-        let v = old.volume;
-        const fade = setInterval(() => {
-          v -= 0.05;
-          if (v <= 0) { clearInterval(fade); old.pause(); return; }
-          old.volume = v;
-        }, 20);
+      if (bowlGain) {
+        bowlGain.gain.cancelScheduledValues(now);
+        bowlGain.gain.setValueAtTime(bowlGain.gain.value, now);
+        bowlGain.gain.linearRampToValueAtTime(0, now + 0.25);
       }
-      bowl = new Audio(bowlSrc);
-      bowl.volume = BOWL_VOLUME;
-      bowl.play().catch(() => {});
+      const source = ctx.createBufferSource();
+      source.buffer = bowlBuffer;
+      const gain = ctx.createGain();
+      gain.gain.value = BOWL_VOLUME;
+      source.connect(gain).connect(ctx.destination);
+      source.start();
+      bowlGain = gain;
       rampNoise(NOISE_DUCKED, 600);
       clearTimeout(restoreTimer);
       restoreTimer = setTimeout(() => rampNoise(NOISE_NORMAL, 3000), 4000);
@@ -655,7 +680,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function layout() {
     document.body.classList.toggle("station-fixed", !!(head && lead && window.innerWidth > 600));
-    document.documentElement.style.setProperty("--head-h", (isFixed() ? head.offsetHeight : 0) + "px");
+    // גבהים מדויקים (עם שברים), כדי שהחלקים הקבועים ייצמדו זה לזה בלי חפיפה ובלי רווח
+    const z = zoomFactor();
+    document.documentElement.style.setProperty("--head-h", (isFixed() ? head.getBoundingClientRect().height / z : 0) + "px");
   }
 
   function light(key) {
@@ -673,17 +700,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function setBarHeight() {
-    document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+    document.documentElement.style.setProperty("--bar-h", (bar.getBoundingClientRect().height / zoomFactor()) + "px");
     // הקו הקבוע מתחת לנוסחה מתיישר בדיוק עם הקווים של הכרטיסים
     const z = zoomFactor();
     const b = bar.getBoundingClientRect();
     const c = cards[0].getBoundingClientRect();
     bar.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
     bar.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
-    if (lead) {
-      lead.style.setProperty("--line-l", ((c.left - b.left) / z) + "px");
-      lead.style.setProperty("--line-r", ((b.right - c.right) / z) + "px");
-    }
   }
 
   // בסוף העמוד יש מרווח בדיוק בגודל הנדרש, כדי שגם הכרטיס האחרון יוכל לעלות עד הקו

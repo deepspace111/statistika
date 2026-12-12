@@ -1237,37 +1237,43 @@ body .brand-he{
 
 /* ===== תחנות חשיבה: כל מה שמעל הקו שמתחת למשפט הפתיחה נשאר קבוע =====
    (במסך רחב בלבד. המחלקה station-fixed והמשתנים --head-h ו---bar-h נקבעים ב-waytosee.js)
-   הכותרת, הנוסחה ומשפט הפתיחה נשארים למעלה, וההסברים גוללים מתחת לקו ונעלמים בו. */
+   הכותרת, הנוסחה ומשפט הפתיחה נשארים למעלה, וההסברים גוללים מתחת לקו ונעלמים בו.
+   הרקע מתפרס לכל רוחב המסך בעזרת box-shadow, בלי לשנות את רוחב האלמנט עצמו,
+   כך שהקו נשאר בדיוק ברוחב קווי ההסברים (גם כשהאתר מוגדל במסך רחב). */
 body.station-fixed .room-head{
   position: sticky;
   top: 0;
   z-index: 7;
   background: var(--bar-bg);
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50%);
+  box-shadow: 0 0 0 100vmax var(--bar-bg);
+  clip-path: inset(0 -100vmax);
 }
 body.station-fixed .formula-bar{ top: var(--head-h, 0px); }
 body.station-fixed .formula-bar::after{ display: none; }
 body.station-fixed .station-lead{
   position: sticky;
   top: calc(var(--head-h, 0px) + var(--bar-h, 0px));
-  z-index: 6;
+  /* מתחת לנוסחה (6), כדי שהקו שמתחת לנוסחה לעולם לא ייבלע */
+  z-index: 5;
   background: var(--bar-bg);
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50%);
+  box-shadow: 0 0 0 100vmax var(--bar-bg);
+  clip-path: inset(0 -100vmax);
+  /* בלי margin למעלה, אחרת המשפט והקו זזים קצת לפני שהם ננעלים במקום */
+  margin-top: 0;
+  padding-top: 18px;
   margin-bottom: 0;
   padding-bottom: 30px;
   /* בעמוד המשפט שקוף מעט (opacity 0.8). כאן הרקע חייב להיות אטום, אז השקיפות עוברת לצבע הטקסט בלבד */
   opacity: 1;
   color: color-mix(in srgb, var(--text) 80%, transparent);
 }
-/* הקו הקבוע, באותו רוחב כמו קווי ההסברים */
+/* הקו הקבוע, בדיוק ברוחב קווי ההסברים */
 body.station-fixed .station-lead::after{
   content: "";
   position: absolute;
   bottom: 0;
-  left: var(--line-l, 0);
-  right: var(--line-r, 0);
+  left: 0;
+  right: 0;
   border-top: 1px solid var(--panel-border);
   pointer-events: none;
 }
