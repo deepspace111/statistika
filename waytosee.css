@@ -1281,16 +1281,10 @@ body.station-fixed .station-lead::after{
 body.station-fixed .station-lead + .sym{ border-top-color: transparent; }
 
 /* ===== תחנות חשיבה: הנוסחה עם המספרים (formula-nums) =====
-   במסך רחב היא עומדת לצד הנוסחה עם האותיות, ובנייד מתחתיה.
-   אם אין לה מקום, waytosee.js מקטין אותה בדיוק כמה שצריך. */
+   למעלה הנוסחה עם האותיות, ומתחתיה אותה נוסחה עם המספרים.
+   במסך רחב הנוסחה עם המספרים יכולה להתפרס כמעט על כל רוחב המסך (לא רק ברוחב העמודה),
+   ואם אין לה מקום, waytosee.js מקטין אותה בדיוק כמה שצריך. */
 .formula-bar .formula-nums{ margin: 10px 0 0; }
 @media (min-width: 601px){
-  .formula-bar:has(.formula-nums){
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 56px;
-    padding-inline: 40px;
-  }
-  .formula-bar:has(.formula-nums) > math{ margin: 0; flex: none; }
+  .formula-bar:has(.formula-nums){ padding-inline: 40px; }
 }
