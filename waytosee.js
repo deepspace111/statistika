@@ -593,6 +593,9 @@ document.addEventListener("DOMContentLoaded", () => {
     ["pointerdown", "touchend", "click", "keydown"].forEach(type => {
       document.addEventListener(type, unlockAudio, { capture: true, passive: true });
     });
+    // במחשב הדפדפן לפעמים מרשה צליל גם בלי לחיצה (למשל כשהרעש החום כבר מתנגן מעצמו),
+    // אז מנסים לפתוח את מנוע השמע כבר עכשיו
+    unlockAudio();
 
     // שינוי עוצמה הדרגתי של הרעש, שאפשר לעצור באמצע
     // (ב-iPhone הדפדפן לא מאפשר לשנות עוצמה של תגית audio, אז שם הרעש פשוט נשאר כמו שהוא)
@@ -609,9 +612,33 @@ document.addEventListener("DOMContentLoaded", () => {
       }, duration / steps);
     }
 
+    // דרך גיבוי: תגית audio רגילה (עובדת במחשב גם כשמנוע השמע עוד לא נפתח)
+    let fallbackBowl = null;
+    function playFallback() {
+      if (fallbackBowl) {
+        const old = fallbackBowl;
+        let v = old.volume;
+        const fade = setInterval(() => {
+          v -= 0.05;
+          if (v <= 0) { clearInterval(fade); old.pause(); return; }
+          old.volume = v;
+        }, 20);
+      }
+      fallbackBowl = new Audio(bowlSrc);
+      fallbackBowl.volume = BOWL_VOLUME;
+      fallbackBowl.play().catch(() => {});
+    }
+
     function playBowl() {
       if (currentMode !== "on" || !brownNoise || brownNoise.paused) return;
-      if (!ctx || !bowlBuffer || ctx.state !== "running") return;
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      if (!ctx || !bowlBuffer || ctx.state !== "running") {
+        playFallback();
+        rampNoise(NOISE_DUCKED, 600);
+        clearTimeout(restoreTimer);
+        restoreTimer = setTimeout(() => rampNoise(NOISE_NORMAL, 3000), 4000);
+        return;
+      }
       const now = ctx.currentTime;
       // מכה קודמת שעוד מהדהדת דועכת מהר, כדי שלא ייווצר בלגן
       if (bowlGain) {
