@@ -554,4 +554,68 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("waytoseeLearningMode", currentMode);
     applyMode(currentMode, previousMode);
   });
+
+  // ===== קערה טיבטית בתחנות החשיבה =====
+  // כשחלק חדש בנוסחה נדלק (בעמוד שיש בו formulaBar), מתנגנת מכה על קערה.
+  // רק במצב "כהה + רעש". בזמן שהקערה מהדהדת הרעש החום יורד לחצי, ואז חוזר בהדרגה.
+  const formulaBar = document.getElementById("formulaBar");
+  if (formulaBar) {
+    const bowlPath = mainScript
+      ? mainScript.getAttribute("src")
+      : "../waytosee.js";
+    const bowlSrc = bowlPath.replace("waytosee.js", "tibet-bowl.mp3");
+    const BOWL_VOLUME = 0.55;   // עוצמת הקערה
+    const NOISE_NORMAL = 0.60;  // עוצמת הרעש הרגילה (כמו ב-startBrownNoise)
+    const NOISE_DUCKED = 0.30;  // עוצמת הרעש בזמן הקערה
+    let bowl = null;
+    let rampTimer = null;
+    let restoreTimer = null;
+    // מה שכבר דולק כשהעמוד נטען לא משמיע צליל
+    const firstCard = document.querySelector(".sym.on");
+    let lastKey = firstCard ? firstCard.dataset.k : null;
+
+    // שינוי עוצמה הדרגתי של הרעש, שאפשר לעצור באמצע
+    function rampNoise(target, duration) {
+      clearInterval(rampTimer);
+      const steps = 30;
+      const start = brownNoise.volume;
+      let step = 0;
+      rampTimer = setInterval(() => {
+        if (currentMode !== "on") { clearInterval(rampTimer); return; }
+        step++;
+        brownNoise.volume = Math.max(0, Math.min(1, start + (target - start) * (step / steps)));
+        if (step >= steps) clearInterval(rampTimer);
+      }, duration / steps);
+    }
+
+    function playBowl() {
+      if (currentMode !== "on" || !brownNoise || brownNoise.paused) return;
+      // מכה קודמת שעוד מהדהדת דועכת מהר, כדי שלא ייווצר בלגן
+      if (bowl) {
+        const old = bowl;
+        let v = old.volume;
+        const fade = setInterval(() => {
+          v -= 0.05;
+          if (v <= 0) { clearInterval(fade); old.pause(); return; }
+          old.volume = v;
+        }, 20);
+      }
+      bowl = new Audio(bowlSrc);
+      bowl.volume = BOWL_VOLUME;
+      bowl.play().catch(() => {});
+      rampNoise(NOISE_DUCKED, 600);
+      clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => rampNoise(NOISE_NORMAL, 3000), 4000);
+    }
+
+    const observer = new MutationObserver(() => {
+      const activeCard = document.querySelector(".sym.on");
+      const key = activeCard ? activeCard.dataset.k : null;
+      if (key && key !== lastKey) playBowl();
+      lastKey = key;
+    });
+    document.querySelectorAll(".sym").forEach(card => {
+      observer.observe(card, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
 });
