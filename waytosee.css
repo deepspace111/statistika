@@ -29,8 +29,10 @@ html{
   scrollbar-width: none;
   -ms-overflow-style: none;
   /* צבע רקע מוצק לכל הדף - ממנו ספארי באייפון (iOS 26) צובע את הפסים למעלה ולמטה */
-  background-color:#e4e9f0;
+  background-color:#dcc27a;
 }
+/* הפס הקבוע בראש תחנות החשיבה: אותו חרדל של הרקע (גובר על הצבע הישן שרשום בעמודים עצמם) */
+html:root{ --bar-bg:#dcc27a; }
 html:has(body.learning-mode){
   background-color:#0b1220;
 }
@@ -113,9 +115,9 @@ body.learning-mode .focus-toggle::after{
 }
 body{
   font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* מצב בהיר: "ערפל בוקר" - אותו כחול של המצב הכהה, בהיר מאוד (היה #e8e8e8) */
+  /* מצב בהיר: חרדל מט (היה "ערפל בוקר" #e4e9f0) */
   /* רקע אחיד, בלי זוהר בראש הדף, כדי שהפסים של הדפדפן בטלפון יתמזגו עם האתר */
-  background-color:#e4e9f0;
+  background-color:#dcc27a;
   color:var(--text);
   transition:background-color 1.2s ease, color 1.2s ease;
 }
